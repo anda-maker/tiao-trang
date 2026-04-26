@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>วางแผนการท่องเที่ยว | เที่ยวตรัง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config={darkMode:'class',theme:{extend:{
+      colors:{ocean:{50:'#f0f9ff',100:'#e0f2fe',200:'#bae6fd',300:'#7dd3fc',400:'#38bdf8',500:'#0ea5e9',600:'#0284c7',700:'#0369a1',800:'#075985',900:'#0c4a6e',950:'#082f49'}},
+      fontFamily:{sans:['Sarabun','sans-serif'],heading:['Prompt','sans-serif']}
+    }}}
+  </script>
+  <style>
+    :root{--nav-bg:rgba(255,255,255,.95);--nav-border:rgba(14,165,233,.15);}
+    .dark{--nav-bg:rgba(8,47,73,.97);--nav-border:rgba(56,189,248,.18);}
+    body{font-family:'Sarabun',sans-serif;transition:background .3s,color .3s;}
+    #navbar{background:var(--nav-bg);border-bottom:1px solid var(--nav-border);backdrop-filter:blur(14px);}
+    .nav-link{position:relative;font-size:.875rem;font-weight:500;padding:4px 0;text-decoration:none;transition:color .2s;}
+    .nav-link::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:#0ea5e9;border-radius:2px;transition:width .25s;}
+    .nav-link:hover::after,.nav-link.active::after{width:100%;}
+    .surface{background:#fff;} .dark .surface{background:#0c2840;}
+    .surface-2{background:#f0f9ff;} .dark .surface-2{background:#071f35;}
+    .dark body{background:#06172a;color:#e0f2fe;}
+    .text-muted{color:#64748b;} .dark .text-muted{color:#7dd3fc;opacity:.7;}
+    .border-subtle{border-color:rgba(14,165,233,.12);} .dark .border-subtle{border-color:rgba(56,189,248,.15);}
+    .lang-btn{font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:8px;border:1.5px solid currentColor;cursor:pointer;transition:all .2s;background:transparent;}
+    .lang-btn.active{background:#0ea5e9;border-color:#0ea5e9;color:#fff;}
+    .theme-toggle{width:44px;height:24px;border-radius:12px;position:relative;cursor:pointer;background:#0ea5e9;border:none;transition:background .3s;flex-shrink:0;}
+    .theme-toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s;}
+    .dark .theme-toggle::after{transform:translateX(20px);}
+    #mobile-menu{display:none;} #mobile-menu.open{display:block;}
+
+    /* CHAT */
+    .chat-wrap{height:calc(100vh - 260px);min-height:400px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;}
+    .msg-bubble{max-width:82%;padding:12px 16px;border-radius:18px;font-size:.9rem;line-height:1.7;animation:bubbleIn .3s ease;}
+
+    /* BUTTON RESET — ป้องกัน browser default ขัด */
+    button { font-family: 'Sarabun', sans-serif; }
+    @keyframes bubbleIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .msg-ai{background:#e0f2fe;color:#0c4a6e;border-bottom-left-radius:4px;align-self:flex-start;}
+    .dark .msg-ai{background:#0c3052;color:#bae6fd;}
+    .msg-user{background:#0ea5e9;color:#fff;border-bottom-right-radius:4px;align-self:flex-end;}
+    .msg-system{align-self:center;font-size:.78rem;color:#94a3b8;padding:4px 12px;background:rgba(14,165,233,.08);border-radius:50px;}
+
+    /* TYPING INDICATOR */
+    .typing{display:flex;gap:4px;padding:12px 16px;background:#e0f2fe;border-radius:18px;border-bottom-left-radius:4px;width:fit-content;align-self:flex-start;}
+    .dark .typing{background:#0c3052;}
+    .typing span{width:7px;height:7px;border-radius:50%;background:#0ea5e9;animation:bounce 1.2s infinite;}
+    .typing span:nth-child(2){animation-delay:.2s;}
+    .typing span:nth-child(3){animation-delay:.4s;}
+    @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
+
+    /* INPUT */
+    .chat-input-wrap{border-top:1px solid rgba(14,165,233,.12);padding:14px 16px;display:flex;gap:10px;align-items:flex-end;}
+    .chat-textarea{flex:1;border:1.5px solid rgba(14,165,233,.25);border-radius:14px;padding:10px 14px;font-family:'Sarabun',sans-serif;font-size:.9rem;outline:none;resize:none;max-height:120px;overflow-y:auto;transition:border-color .2s;background:transparent;color:inherit;}
+    .dark .chat-textarea{border-color:rgba(56,189,248,.25);}
+    .chat-textarea:focus{border-color:#0ea5e9;}
+    .chat-textarea::placeholder{color:#94a3b8;}
+    .send-btn{width:44px;height:44px;border-radius:12px;background:#0ea5e9;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,transform .1s;}
+    .send-btn:hover{background:#0284c7;}
+    .send-btn:active{transform:scale(.95);}
+    .send-btn:disabled{background:#94a3b8;cursor:not-allowed;}
+
+    /* QUICK PROMPTS */
+    .quick-btn{
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 50px;
+      border: 1.5px solid rgba(14,165,233,.3);
+      font-size: .82rem;
+      font-family: 'Sarabun', sans-serif;
+      cursor: pointer;
+      transition: all .2s;
+      background: transparent;
+      white-space: nowrap;
+      color: #0369a1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      vertical-align: middle;
+      line-height: 1;
+      box-sizing: border-box;
+    }
+    .dark .quick-btn { color: #7dd3fc; }
+    .quick-btn:hover { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+
+    /* PLAN RESULT CARD */
+    .day-card{border-left:3px solid #0ea5e9;padding-left:14px;margin:8px 0;}
+    .plan-place{background:rgba(14,165,233,.06);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:.85rem;}
+    .dark .plan-place{background:rgba(14,165,233,.1);}
+
+    /* SIDEBAR */
+    .preset-card{border-radius:14px;padding:14px;cursor:pointer;border:1.5px solid rgba(14,165,233,.15);transition:all .2s;}
+    .preset-card:hover{border-color:#0ea5e9;background:rgba(14,165,233,.04);}
+  </style>
+</head>
+<body class="surface-2 text-ocean-900 dark:text-ocean-100">
+
+<!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+      <a href="index.html" class="flex items-center gap-2 no-underline">
+        <div class="w-8 h-8 rounded-lg bg-ocean-500 flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M3 12c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle cx="12" cy="6" r="3" fill="white" opacity=".9"/></svg>
+        </div>
+        <div>
+          <span class="font-heading font-bold text-ocean-700 dark:text-ocean-300 text-lg leading-none">เที่ยวตรัง</span>
+          <span class="block text-xs text-ocean-400 leading-none">TIAO TRANG</span>
+        </div>
+      </a>
+      <div class="hidden md:flex items-center gap-7 text-ocean-800 dark:text-ocean-200">
+        <a href="index.html"    class="nav-link" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+        <a href="places.html"   class="nav-link" data-th="สถานที่ท่องเที่ยว" data-en="Attractions">สถานที่ท่องเที่ยว</a>
+        <a href="calendar.html" class="nav-link" data-th="ปฏิทินกิจกรรม" data-en="Events">ปฏิทินกิจกรรม</a>
+        <a href="planner.html"  class="nav-link active" data-th="วางแผนการท่องเที่ยว" data-en="Trip Planner">วางแผนการท่องเที่ยว</a>
+        <a href="map.html"      class="nav-link" data-th="แผนที่ตรัง" data-en="Map">แผนที่ตรัง</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1">
+          <button class="lang-btn active" id="btn-th" onclick="setLang('th')">TH</button>
+          <button class="lang-btn text-ocean-500 dark:text-ocean-300" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="toggle dark mode"></button>
+        <button class="md:hidden text-ocean-700 dark:text-ocean-300 p-1" onclick="document.getElementById('mobile-menu').classList.toggle('open')">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden border-t border-subtle pb-3 pt-2">
+      <a href="index.html"    class="block py-2 px-3 text-ocean-700 dark:text-ocean-300 font-medium">หน้าแรก</a>
+      <a href="places.html"   class="block py-2 px-3 text-ocean-700 dark:text-ocean-300 font-medium">สถานที่ท่องเที่ยว</a>
+      <a href="calendar.html" class="block py-2 px-3 text-ocean-700 dark:text-ocean-300 font-medium">ปฏิทินกิจกรรม</a>
+      <a href="planner.html"  class="block py-2 px-3 bg-ocean-50 dark:bg-ocean-900 rounded-lg text-ocean-700 dark:text-ocean-300 font-medium">วางแผนการท่องเที่ยว</a>
+      <a href="map.html"      class="block py-2 px-3 text-ocean-700 dark:text-ocean-300 font-medium">แผนที่ตรัง</a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="pt-24 pb-6 surface border-b border-subtle">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-muted text-sm mb-2">
+      <a href="index.html" class="text-ocean-500 hover:underline" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 18l6-6-6-6"/></svg>
+      <span data-th="วางแผนการท่องเที่ยว" data-en="Trip Planner">วางแผนการท่องเที่ยว</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-ocean-500/10 dark:bg-ocean-500/20 flex items-center justify-center">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke="#0ea5e9" stroke-width="2"/><path stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" d="M8 12h8M8 8h5M8 16h3"/></svg>
+      </div>
+      <div>
+        <h1 class="font-heading text-2xl font-bold text-ocean-900 dark:text-ocean-100" data-th="วางแผนการท่องเที่ยว AI" data-en="AI Trip Planner">วางแผนการท่องเที่ยว AI</h1>
+        <p class="text-muted text-sm" data-th="บอกความต้องการ — AI จะวางแผนให้คุณ" data-en="Tell us what you want — AI will plan for you">บอกความต้องการ — AI จะวางแผนให้คุณ</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+  <div class="grid lg:grid-cols-4 gap-6">
+
+    <!-- SIDEBAR -->
+    <div class="lg:col-span-1 space-y-4">
+      <div class="surface rounded-2xl border border-subtle p-4">
+        <h3 class="font-heading font-semibold text-sm text-ocean-800 dark:text-ocean-200 mb-3" data-th="แผนสำเร็จรูป" data-en="Quick Plans">แผนสำเร็จรูป</h3>
+        <div class="space-y-2">
+          <div class="preset-card" onclick="usePreset('3days')">
+            <div class="text-base mb-1">🏝️</div>
+            <div class="font-medium text-sm text-ocean-800 dark:text-ocean-200" data-th="3 วัน 2 คืน ชายทะเล" data-en="3D/2N Beach Trip">3 วัน 2 คืน ชายทะเล</div>
+            <div class="text-xs text-muted mt-0.5" data-th="เกาะกระดาน · ถ้ำมรกต · หมูย่าง" data-en="Koh Kradan · Emerald Cave · Moo Yang">เกาะกระดาน · ถ้ำมรกต · หมูย่าง</div>
+          </div>
+          <div class="preset-card" onclick="usePreset('family')">
+            <div class="text-base mb-1">👨‍👩‍👧‍👦</div>
+            <div class="font-medium text-sm text-ocean-800 dark:text-ocean-200" data-th="ทริปครอบครัว 2 วัน" data-en="2-Day Family Trip">ทริปครอบครัว 2 วัน</div>
+            <div class="text-xs text-muted mt-0.5" data-th="กิจกรรมเหมาะเด็ก · พิพิธภัณฑ์ · อาหาร" data-en="Kid-friendly · Museum · Food">กิจกรรมเหมาะเด็ก · พิพิธภัณฑ์ · อาหาร</div>
+          </div>
+          <div class="preset-card" onclick="usePreset('couple')">
+            <div class="text-base mb-1">💑</div>
+            <div class="font-medium text-sm text-ocean-800 dark:text-ocean-200" data-th="ฮันนีมูน 4 วัน 3 คืน" data-en="4D/3N Honeymoon">ฮันนีมูน 4 วัน 3 คืน</div>
+            <div class="text-xs text-muted mt-0.5" data-th="รีสอร์ทหรู · ดินเนอร์ริมทะเล" data-en="Luxury resort · Seaside dinner">รีสอร์ทหรู · ดินเนอร์ริมทะเล</div>
+          </div>
+          <div class="preset-card" onclick="usePreset('budget')">
+            <div class="text-base mb-1">💰</div>
+            <div class="font-medium text-sm text-ocean-800 dark:text-ocean-200" data-th="งบน้อย 2 วัน" data-en="Budget 2-Day Trip">งบน้อย 2 วัน</div>
+            <div class="text-xs text-muted mt-0.5" data-th="ประหยัด · เที่ยวครบ · อาหารอร่อย" data-en="Budget · Full experience · Delicious food">ประหยัด · เที่ยวครบ · อาหารอร่อย</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="surface rounded-2xl border border-subtle p-4">
+        <h3 class="font-heading font-semibold text-sm text-ocean-800 dark:text-ocean-200 mb-2" data-th="💡 เคล็ดลับ" data-en="💡 Tips">💡 เคล็ดลับ</h3>
+        <ul class="space-y-2 text-xs text-muted">
+          <li data-th="บอกจำนวนวัน เช่น '3 วัน 2 คืน'" data-en="Specify days e.g. '3 days 2 nights'">• บอกจำนวนวัน เช่น '3 วัน 2 คืน'</li>
+          <li data-th="บอกงบประมาณต่อคน" data-en="Mention budget per person">• บอกงบประมาณต่อคน</li>
+          <li data-th="บอกจำนวนคน/ประเภทนักท่องเที่ยว" data-en="Tell us group size and type">• บอกจำนวนคน/ประเภทนักท่องเที่ยว</li>
+          <li data-th="บอกสิ่งที่ชอบ เช่น ทะเล อาหาร วัฒนธรรม" data-en="Share interests: sea, food, culture">• บอกสิ่งที่ชอบ เช่น ทะเล อาหาร วัฒนธรรม</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="lg:col-span-3">
+      <div class="surface rounded-2xl border border-subtle overflow-hidden flex flex-col" style="height:calc(100vh - 230px);min-height:500px;">
+        <!-- Chat header -->
+        <div class="flex items-center gap-3 px-5 py-4 border-b border-subtle">
+          <div class="w-9 h-9 rounded-xl bg-ocean-500 flex items-center justify-center">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="white" stroke-width="2" stroke-linecap="round" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h3m14 0h3M12 2v3m0 14v3"/></svg>
+          </div>
+          <div>
+            <div class="font-heading font-semibold text-sm text-ocean-800 dark:text-ocean-200">Trang AI Planner</div>
+            <div class="flex items-center gap-1.5">
+              <div class="w-2 h-2 rounded-full bg-green-400"></div>
+              <span class="text-xs text-muted" data-th="พร้อมช่วยวางแผนการเดินทาง" data-en="Ready to plan your trip">พร้อมช่วยวางแผนการเดินทาง</span>
+            </div>
+          </div>
+          <button onclick="clearChat()" class="ml-auto text-xs text-muted border border-subtle px-3 py-1.5 rounded-lg hover:border-ocean-300 hover:text-ocean-500 transition-colors" data-th="ล้างแชท" data-en="Clear chat">ล้างแชท</button>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-wrap flex-1" id="chatWrap">
+          <div class="msg-system" data-th="เริ่มการสนทนาใหม่" data-en="New conversation">เริ่มการสนทนาใหม่</div>
+          <div class="msg-bubble msg-ai" id="welcomeMsg">
+            สวัสดีครับ! 🌊 ผม <b>Trang AI Planner</b> พร้อมช่วยวางแผนทริปตรังให้คุณ<br><br>
+            บอกผมได้เลยว่า:<br>
+            🗓️ อยากเที่ยวกี่วัน?<br>
+            👥 ไปกับใคร? (เดี่ยว/คู่/ครอบครัว)<br>
+            💰 งบประมาณประมาณเท่าไหร่?<br>
+            ❤️ ชอบอะไรเป็นพิเศษ? (ทะเล/อาหาร/วัฒนธรรม)
+          </div>
+        </div>
+
+        <!-- Quick prompts -->
+        <div style="padding:10px 16px;border-top:1px solid rgba(14,165,233,.12);display:flex;gap:8px;overflow-x:auto;align-items:center;scrollbar-width:none;flex-shrink:0;">
+          <button class="quick-btn" onclick="quickSend('อยากเที่ยวตรัง 3 วัน 2 คืน กับครอบครัว ชอบทะเลและอาหาร งบ 5000 บาทต่อคน')">🏝️ ทริปทะเล 3 วัน</button>
+          <button class="quick-btn" onclick="quickSend('แนะนำที่พักและร้านอาหารตรัง งบ 2000 บาทต่อคืน')">🏨 หาที่พักดี</button>
+          <button class="quick-btn" onclick="quickSend('เที่ยวตรังช่วงหน้าฝนทำอะไรได้บ้าง')">🌧️ เที่ยวหน้าฝน</button>
+          <button class="quick-btn" onclick="quickSend('ร้านหมูย่างตรังอร่อยที่ไหน และต้องกินอะไรอีกบ้างเมื่อมาตรัง')">🍖 แนะนำอาหาร</button>
+        </div>
+
+        <!-- Input -->
+        <div class="chat-input-wrap">
+          <textarea id="msgInput" class="chat-textarea" rows="1" placeholder="พิมพ์ความต้องการของคุณที่นี่..." data-th-placeholder="พิมพ์ความต้องการของคุณที่นี่..." data-en-placeholder="Type your travel needs here..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button id="sendBtn" class="send-btn" onclick="sendMessage()">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path stroke="white" stroke-width="2" stroke-linecap="round" d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="surface border-t border-subtle mt-6">
+  <div class="max-w-7xl mx-auto px-6 py-6 text-center text-muted text-xs">
+    © 2026 เที่ยวตรัง · Tiao Trang · Powered by Claude AI
+  </div>
+</footer>
+
+<script>
+// ── THEME / LANG ─────────────────────────────────────────────
+const root = document.documentElement;
+if ((localStorage.getItem('tt-theme')||'light')==='dark') root.classList.add('dark');
+function toggleTheme(){root.classList.toggle('dark');localStorage.setItem('tt-theme',root.classList.contains('dark')?'dark':'light');}
+
+let lang = localStorage.getItem('tt-lang')||'th';
+function setLang(l){lang=l;localStorage.setItem('tt-lang',l);applyLang(l);}
+function applyLang(l){
+  document.querySelectorAll('[data-th],[data-en]').forEach(el=>{const t=el.getAttribute('data-'+l);if(t)el.textContent=t;});
+  document.querySelectorAll('[data-th-placeholder],[data-en-placeholder]').forEach(el=>{const p=el.getAttribute('data-'+l+'-placeholder');if(p)el.placeholder=p;});
+  document.getElementById('btn-th').classList.toggle('active',l==='th');
+  document.getElementById('btn-en').classList.toggle('active',l==='en');
+}
+applyLang(lang);
+
+// ── CHAT STATE ────────────────────────────────────────────────
+const SYSTEM_PROMPT = `คุณคือ "Trang AI Planner" ผู้เชี่ยวชาญด้านการท่องเที่ยวจังหวัดตรัง ประเทศไทย
+คุณรู้จักสถานที่ท่องเที่ยว ร้านอาหาร ที่พัก และกิจกรรมในตรังอย่างละเอียด
+
+สถานที่สำคัญในตรัง:
+- เกาะกระดาน (The World's Best Beach), เกาะมุก, ถ้ำมรกต, หาดปากเมง, เกาะเชือก
+- หมูย่างตรัง, โดนัทตรัง, ขนมเค้กตรัง, ข้าวต้ม, ติ่มซำ
+- วัดตะเคียนทอง, ศาลเจ้าแม่ม่าน, ย่านเมืองเก่าชิโน-โปรตุเกส
+- พิพิธภัณฑ์เมืองตรัง, ถนนคนเดินตรัง
+
+กฎการตอบ:
+1. ตอบภาษาไทยเสมอ (ถ้าถามภาษาอังกฤษให้ตอบอังกฤษ)
+2. วางแผนทีละวัน พร้อมเวลาโดยประมาณ
+3. ระบุราคาโดยประมาณเป็นบาท
+4. แนะนำร้านอาหารและที่พักที่เหมาะสมกับงบ
+5. บอกเคล็ดลับการเดินทางที่มีประโยชน์
+6. ใช้ emoji ให้ดูน่าอ่าน
+7. ถ้าไม่แน่ใจข้อมูล ให้บอกว่าควรตรวจสอบก่อนเดินทาง`;
+
+let history = [];
+let loading = false;
+
+// ── API CALL ──────────────────────────────────────────────────
+async function callClaude(userMsg) {
+  history.push({ role: 'user', content: userMsg });
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: SYSTEM_PROMPT,
+      messages: history
+    })
+  });
+  if (!resp.ok) throw new Error('API Error: ' + resp.status);
+  const data = await resp.json();
+  const text = data.content.map(c => c.text || '').join('');
+  history.push({ role: 'assistant', content: text });
+  return text;
+}
+
+// ── CHAT UI ───────────────────────────────────────────────────
+function addMsg(text, type) {
+  const wrap = document.getElementById('chatWrap');
+  const div = document.createElement('div');
+  div.className = `msg-bubble msg-${type}`;
+  if (type === 'ai') {
+    // Convert markdown-like to HTML
+    div.innerHTML = text
+      .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+      .replace(/\n/g, '<br>');
+  } else {
+    div.textContent = text;
+  }
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const wrap = document.getElementById('chatWrap');
+  const el = document.createElement('div');
+  el.className = 'typing'; el.id = 'typingIndicator';
+  el.innerHTML = '<span></span><span></span><span></span>';
+  wrap.appendChild(el);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  if (loading) return;
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ''; input.style.height = 'auto';
+
+  addMsg(text, 'user');
+  loading = true;
+  document.getElementById('sendBtn').disabled = true;
+  showTyping();
+
+  try {
+    const reply = await callClaude(text);
+    hideTyping();
+    addMsg(reply, 'ai');
+  } catch(e) {
+    hideTyping();
+    addMsg(lang==='th'
+      ? '⚠️ เกิดข้อผิดพลาด กรุณาใส่ Claude API Key ใน planner.html\n\nวิธีใส่: เปิดไฟล์ planner.html แล้วหาบรรทัด headers และเพิ่ม:\n"x-api-key": "YOUR_API_KEY_HERE",\n"anthropic-version": "2023-06-01"'
+      : '⚠️ Error: Please add your Claude API Key in planner.html\n\nAdd to headers:\n"x-api-key": "YOUR_API_KEY_HERE",\n"anthropic-version": "2023-06-01"',
+      'ai');
+  }
+  loading = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function quickSend(text) {
+  document.getElementById('msgInput').value = text;
+  sendMessage();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function clearChat() {
+  history = [];
+  const wrap = document.getElementById('chatWrap');
+  wrap.innerHTML = '';
+  const sys = document.createElement('div');
+  sys.className = 'msg-system';
+  sys.setAttribute('data-th','เริ่มการสนทนาใหม่');
+  sys.setAttribute('data-en','New conversation');
+  sys.textContent = lang==='th'?'เริ่มการสนทนาใหม่':'New conversation';
+  wrap.appendChild(sys);
+  // Re-add welcome
+  const w = document.createElement('div');
+  w.className = 'msg-bubble msg-ai';
+  w.innerHTML = `สวัสดีครับ! 🌊 ผม <b>Trang AI Planner</b> พร้อมช่วยวางแผนทริปตรังให้คุณ<br><br>บอกผมได้เลยว่า:<br>🗓️ อยากเที่ยวกี่วัน?<br>👥 ไปกับใคร?<br>💰 งบประมาณเท่าไหร่?<br>❤️ ชอบอะไรเป็นพิเศษ?`;
+  wrap.appendChild(w);
+}
+
+function usePreset(type) {
+  const presets = {
+    '3days': 'อยากเที่ยวตรัง 3 วัน 2 คืน 2 คน ชอบทะเลและอาหาร งบ 5000 บาทต่อคน ช่วยวางแผนให้หน่อยครับ',
+    'family': 'อยากพาครอบครัว 2 ผู้ใหญ่ 2 เด็ก ไปเที่ยวตรัง 2 วัน ต้องการกิจกรรมที่เหมาะกับเด็ก งบ 15000 บาท',
+    'couple': 'อยากพาแฟนไปฮันนีมูนที่ตรัง 4 วัน 3 คืน อยากได้รีสอร์ทหรู วิวทะเล ดินเนอร์โรแมนติก งบไม่จำกัด',
+    'budget': 'อยากเที่ยวตรัง 2 วัน 1 คืน คนเดียว งบน้อยมาก ประมาณ 2000 บาท แต่อยากเที่ยวให้ครบที่สำคัญ'
+  };
+  quickSend(presets[type]);
+}
+</script>
+</body>
+</html>

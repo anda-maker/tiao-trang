@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>แผนที่ตรัง | เที่ยวตรัง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config={darkMode:'class',theme:{extend:{
+      colors:{ocean:{50:'#f0f9ff',100:'#e0f2fe',200:'#bae6fd',300:'#7dd3fc',400:'#38bdf8',500:'#0ea5e9',600:'#0284c7',700:'#0369a1',800:'#075985',900:'#0c4a6e',950:'#082f49'}},
+      fontFamily:{sans:['Sarabun','sans-serif'],heading:['Prompt','sans-serif']}
+    }}}
+  </script>
+  <style>
+    :root{--nav-bg:rgba(255,255,255,.95);--nav-border:rgba(14,165,233,.15);}
+    .dark{--nav-bg:rgba(8,47,73,.97);--nav-border:rgba(56,189,248,.18);}
+    body{font-family:'Sarabun',sans-serif;transition:background .3s,color .3s;overflow:hidden;}
+    #navbar{background:var(--nav-bg);border-bottom:1px solid var(--nav-border);backdrop-filter:blur(14px);}
+    .nav-link{position:relative;font-size:.875rem;font-weight:500;padding:4px 0;text-decoration:none;transition:color .2s;}
+    .nav-link::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:#0ea5e9;border-radius:2px;transition:width .25s;}
+    .nav-link:hover::after,.nav-link.active::after{width:100%;}
+    .surface{background:#fff;} .dark .surface{background:#0c2840;}
+    .dark body{background:#06172a;color:#e0f2fe;}
+    .text-muted{color:#64748b;} .dark .text-muted{color:#7dd3fc;opacity:.7;}
+    .border-subtle{border-color:rgba(14,165,233,.12);} .dark .border-subtle{border-color:rgba(56,189,248,.15);}
+    .lang-btn{font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:8px;border:1.5px solid currentColor;cursor:pointer;transition:all .2s;background:transparent;}
+    .lang-btn.active{background:#0ea5e9;border-color:#0ea5e9;color:#fff;}
+    .theme-toggle{width:44px;height:24px;border-radius:12px;position:relative;cursor:pointer;background:#0ea5e9;border:none;transition:background .3s;flex-shrink:0;}
+    .theme-toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s;}
+    .dark .theme-toggle::after{transform:translateX(20px);}
+    #mobile-menu{display:none;} #mobile-menu.open{display:block;}
+
+    /* MAP LAYOUT */
+    .map-wrap{display:flex;height:calc(100vh - 64px);}
+    .map-sidebar{width:320px;flex-shrink:0;overflow-y:auto;border-right:1px solid rgba(14,165,233,.12);display:flex;flex-direction:column;}
+    .dark .map-sidebar{border-color:rgba(56,189,248,.15);}
+    .map-main{flex:1;position:relative;}
+    #mapIframe{width:100%;height:100%;border:none;}
+
+    /* FILTER */
+    .map-filter-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:50px;font-size:.78rem;font-weight:500;border:1.5px solid rgba(14,165,233,.2);cursor:pointer;transition:all .2s;white-space:nowrap;background:transparent;}
+    .dark .map-filter-btn{color:#bae6fd;}
+    .map-filter-btn:hover{border-color:#0ea5e9;}
+    .map-filter-btn.active{color:#fff;border-color:transparent;}
+    .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+    /* PLACE LIST ITEM */
+    .place-item{display:flex;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid rgba(14,165,233,.08);transition:background .15s;align-items:flex-start;}
+    .place-item:hover{background:rgba(14,165,233,.05);}
+    .place-item.selected{background:rgba(14,165,233,.1);}
+    .place-icon-box{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+
+    /* DETAIL PANEL */
+    .detail-panel{position:absolute;bottom:20px;right:20px;width:300px;border-radius:20px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.18);z-index:10;animation:slideUp .3s ease;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+    /* SCROLLBAR */
+    .map-sidebar::-webkit-scrollbar{width:4px;}
+    .map-sidebar::-webkit-scrollbar-track{background:transparent;}
+    .map-sidebar::-webkit-scrollbar-thumb{background:rgba(14,165,233,.2);border-radius:4px;}
+
+    @media(max-width:768px){
+      .map-sidebar{position:absolute;z-index:20;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .3s;}
+      .map-sidebar.open{transform:none;}
+      body{overflow:hidden;}
+    }
+  </style>
+</head>
+<body class="text-ocean-900 dark:text-ocean-100">
+
+<!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-full px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+      <a href="index.html" class="flex items-center gap-2 no-underline">
+        <div class="w-8 h-8 rounded-lg bg-ocean-500 flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M3 12c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle cx="12" cy="6" r="3" fill="white" opacity=".9"/></svg>
+        </div>
+        <div>
+          <span class="font-heading font-bold text-ocean-700 dark:text-ocean-300 text-lg leading-none">เที่ยวตรัง</span>
+          <span class="block text-xs text-ocean-400 leading-none">TIAO TRANG</span>
+        </div>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-ocean-800 dark:text-ocean-200">
+        <a href="index.html"    class="nav-link" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+        <a href="places.html"   class="nav-link" data-th="สถานที่ท่องเที่ยว" data-en="Attractions">สถานที่ท่องเที่ยว</a>
+        <a href="calendar.html" class="nav-link" data-th="ปฏิทินกิจกรรม" data-en="Events">ปฏิทินกิจกรรม</a>
+        <a href="planner.html"  class="nav-link" data-th="วางแผนการท่องเที่ยว" data-en="Trip Planner">วางแผนการท่องเที่ยว</a>
+        <a href="map.html"      class="nav-link active" data-th="แผนที่ตรัง" data-en="Map">แผนที่ตรัง</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1">
+          <button class="lang-btn active" id="btn-th" onclick="setLang('th')">TH</button>
+          <button class="lang-btn text-ocean-500 dark:text-ocean-300" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="toggle dark mode"></button>
+        <button class="md:hidden text-ocean-700 dark:text-ocean-300 p-1" onclick="document.getElementById('map-sidebar').classList.toggle('open')">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAP LAYOUT -->
+<div class="map-wrap" style="margin-top:64px">
+
+  <!-- SIDEBAR -->
+  <div class="map-sidebar surface" id="map-sidebar">
+    <!-- Header -->
+    <div class="p-4 border-b border-subtle">
+      <h2 class="font-heading font-bold text-lg text-ocean-800 dark:text-ocean-200" data-th="แผนที่ตรัง" data-en="Trang Map">แผนที่ตรัง</h2>
+      <p class="text-xs text-muted mt-0.5" id="placeCountLabel">กำลังโหลด...</p>
+      <!-- Search -->
+      <div class="relative mt-3">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2" width="14" height="14" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="#94a3b8" stroke-width="2"/><path stroke="#94a3b8" stroke-width="2" stroke-linecap="round" d="m21 21-3.5-3.5"/></svg>
+        <input type="text" id="mapSearch" placeholder="ค้นหาสถานที่..." oninput="renderList()"
+          class="w-full pl-8 pr-3 py-2 border border-subtle rounded-xl text-sm outline-none focus:border-ocean-400 bg-transparent" style="font-family:'Sarabun',sans-serif"/>
+      </div>
+    </div>
+
+    <!-- Filter chips -->
+    <div class="p-3 border-b border-subtle flex flex-wrap gap-1.5">
+      <button class="map-filter-btn active" data-cat="all" onclick="setMapCat('all',this)" style="background:#0ea5e9" data-th="ทั้งหมด" data-en="All">ทั้งหมด</button>
+      <button class="map-filter-btn" data-cat="beach"   onclick="setMapCat('beach',this)"   data-th="🏖️ ชายหาด" data-en="🏖️ Beach"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0;" fill="currentColor" xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 24 24"><path d="M23,22c-.415,0-.92-.207-1.455-.426-.658-.269-1.404-.574-2.212-.574s-1.554,.305-2.212,.574c-.535,.219-1.041,.426-1.455,.426s-.92-.207-1.455-.426c-.658-.269-1.404-.574-2.212-.574s-1.554,.305-2.212,.574c-.388,.159-.76,.311-1.093,.383l3.752-8.471,7.186,3.276c.391,.179,.807,.268,1.223,.268,.464,0,.927-.111,1.355-.331,.815-.419,1.384-1.179,1.56-2.083,1.108-5.695-1.6-11.261-6.587-13.535C12.049-1.26,5.913,.356,2.592,4.926c-.549,.756-.728,1.71-.489,2.618,.233,.886,.837,1.608,1.658,1.982l6.865,3.13-3.919,8.849c-.615-.249-1.302-.505-2.041-.505-.808,0-1.554,.305-2.212,.574-.535,.219-1.04,.426-1.455,.426-.552,0-1,.448-1,1s.448,1,1,1c.808,0,1.554-.305,2.212-.574,.535-.219,1.04-.426,1.455-.426s.92,.207,1.455,.426c.658,.269,1.404,.574,2.212,.574s1.554-.305,2.212-.574c.535-.219,1.04-.426,1.455-.426s.92,.207,1.455,.426c.658,.269,1.404,.574,2.212,.574s1.554-.305,2.212-.574c.535-.219,1.041-.426,1.455-.426s.92,.207,1.455,.426c.658,.269,1.404,.574,2.212,.574,.552,0,1-.448,1-1s-.448-1-1-1ZM4.037,7.034c-.085-.324-.022-.664,.173-.933C6.929,2.36,12.15,.983,16.354,2.9c4.142,1.889,6.385,6.549,5.454,11.333-.08,.409-.355,.605-.512,.686-.264,.136-.566,.145-.833,.022L4.591,7.707c-.373-.17-.507-.494-.554-.672Z"/></svg> ชายหาด</button>
+      <button class="map-filter-btn" data-cat="food"    onclick="setMapCat('food',this)"    data-th="🍽️ อาหาร" data-en="🍽️ Food"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0;" fill="currentColor" xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 24 24"><path d="M12,1V7a5.009,5.009,0,0,1-4,4.9V23a1,1,0,0,1-2,0V11.9A5.009,5.009,0,0,1,2,7V1A1,1,0,0,1,4,1V7A3,3,0,0,0,6,9.816V1A1,1,0,0,1,8,1V9.816A3,3,0,0,0,10,7V1A1,1,0,0,1,12,1Zm10,9a12.64,12.64,0,0,1-5,9.775V23a1,1,0,0,1-2,0V2A1.9,1.9,0,0,1,16.131.217a2.194,2.194,0,0,1,2.356.459A13.474,13.474,0,0,1,22,10Zm-2,0a11.7,11.7,0,0,0-3-7.937V17.07A10.3,10.3,0,0,0,20,10Z"/></svg> อาหาร</button>
+      <button class="map-filter-btn" data-cat="cafe"    onclick="setMapCat('cafe',this)"    data-th="☕ คาเฟ่" data-en="☕ Café"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0;" fill="currentColor" xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 24 24"><path d="M20,10h-.115A3.1,3.1,0,0,0,17,6L3,6c-5.451.372-2,8.651-.589,10.912A6.877,6.877,0,0,0,8.216,20h3.567a6.875,6.875,0,0,0,5.742-3H20C24.814,16.907,25.759,9.822,20,10Zm-8.217,8H8.216a4.881,4.881,0,0,1-4.131-2.179C3.541,15.3.494,8,3,8L17,8a.973.973,0,0,1,.729.325,1.028,1.028,0,0,1,.261.8C17.427,13.384,16.368,17.811,11.783,18ZM20,15H18.588a16.82,16.82,0,0,0,.954-3c1.209-.081,2.546.216,2.458,1.143A1.984,1.984,0,0,1,20,15ZM9.025,3V1a1,1,0,0,1,2,0V3A1,1,0,0,1,9.025,3Zm4,0V1a1,1,0,0,1,2,0V3A1,1,0,0,1,13.025,3Zm-8,0V1a1,1,0,0,1,2,0V3A1,1,0,0,1,5.025,3ZM20,23a1,1,0,0,1-1,1H1a1,1,0,0,1,0-2H19A1,1,0,0,1,20,23Z"/></svg> คาเฟ่</button>
+      <button class="map-filter-btn" data-cat="hotel"   onclick="setMapCat('hotel',this)"   data-th="🏨 ที่พัก" data-en="🏨 Hotel"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0;" fill="currentColor" xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 24 24"><path d="M19,6H13A4.987,4.987,0,0,0,8.584,8.705,3.464,3.464,0,0,0,6.5,8,3.5,3.5,0,0,0,3,11.5,3.464,3.464,0,0,0,3.351,13H2V3A1,1,0,0,0,0,3V21a1,1,0,0,0,2,0V19H22v2a1,1,0,0,0,2,0V11A5.006,5.006,0,0,0,19,6Zm-9,5a3,3,0,0,1,3-3h6a3,3,0,0,1,3,3v2H10Zm-5,.5A1.5,1.5,0,1,1,6.5,13,1.5,1.5,0,0,1,5,11.5ZM2,17V15H22v2Z"/></svg> ที่พัก</button>
+      <button class="map-filter-btn" data-cat="temple"  onclick="setMapCat('temple',this)"  data-th="⛩️ วัด" data-en="⛩️ Temple"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0;" fill="currentColor" id="Layer_1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-name="Layer 1"><path d="m23 22h-2v-6.138c.98-.148 1.886-.453 2.647-1.099.421-.357.473-.989.115-1.41-.358-.42-.989-.47-1.41-.115-.764.649-1.965.748-3.353.76v-5.136c.98-.148 1.886-.454 2.647-1.1.421-.357.473-.988.115-1.41-.358-.421-.988-.471-1.41-.115-.83.705-2.174.762-3.716.762h-.637v-3c.015 0 .031.001.046.001.453 0 .917-.111 1.381-.33.5-.236.713-.832.478-1.331s-.83-.713-1.331-.478c-.208.098-.395.14-.558.138-.894-.035-2.03-.832-3.034-1.534l-.413-.289c-.342-.235-.795-.235-1.137 0l-.388.271c-1.024.716-2.185 1.527-3.096 1.552-.154-.002-.323-.04-.521-.133-.501-.235-1.095-.022-1.331.477-.235.5-.022 1.096.478 1.332.48.227.944.347 1.427.323v3.002h-.637c-1.542 0-2.886-.057-3.716-.762-.421-.356-1.051-.307-1.41.115-.357.421-.306 1.052.115 1.41.761.646 1.668.951 2.647 1.1v5.136c-1.388-.012-2.589-.112-3.353-.76-.422-.355-1.052-.305-1.41.115-.357.421-.306 1.053.115 1.41.761.646 1.668.951 2.647 1.099v6.138h-1.997c-.553 0-1 .447-1 1s.447 1 1 1h22c.553 0 1-.447 1-1s-.447-1-1-1zm-13.009-18.547c.703-.34 1.377-.793 2.009-1.234.631.441 1.305.896 2.009 1.238 0 .015-.009.028-.009.043v3.5h-4v-3.5c0-.016-.009-.03-.009-.047zm-2.627 5.547h9.273c.122 0 .242-.002.363-.003v5.003h-2v-2c0-.552-.447-1-1-1s-1 .448-1 1v2h-2v-2c0-.552-.447-1-1-1s-1 .448-1 1v2h-2v-5.003c.121.001.241.003.363.003zm-2.363 6.997c.121.001.241.003.363.003h13.273c.122 0 .242-.002.363-.003v6.003h-2v-3c0-.553-.447-1-1-1s-1 .447-1 1v3h-2v-3c0-.553-.447-1-1-1s-1 .447-1 1v3h-2v-3c0-.553-.447-1-1-1s-1 .447-1 1v3h-2v-6.003z"/></svg> วัด</button>
+      <button class="map-filter-btn" data-cat="museum"  onclick="setMapCat('museum',this)"  data-th="🏛️ พิพิธภัณฑ์" data-en="🏛️ Museum"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0;" fill="currentColor" id="Layer_1" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" data-name="Layer 1"><path d="m23 22h-2v-11.005c1.659-.031 3-1.385 3-3.051 0-1.12-.611-2.148-1.593-2.684l-8.971-4.892c-.899-.49-1.973-.49-2.873 0l-8.97 4.892c-.983.536-1.593 1.564-1.593 2.684 0 1.666 1.341 3.019 3 3.051v11.005h-2c-.552 0-1 .447-1 1s.448 1 1 1h22c.552 0 1-.447 1-1s-.448-1-1-1zm-9-10.999v10.999h-4v-10.999zm2 0h3v10.999h-3zm-14-3.057c0-.388.211-.743.551-.929l8.97-4.892c.15-.082.314-.122.479-.122s.329.04.479.122l8.971 4.892c.34.186.551.541.551.929 0 .583-.474 1.057-1.057 1.057h-17.887c-.583 0-1.057-.474-1.057-1.057zm3 3.056h3v10.999h-3v-10.998zm5.5-5c0-.828.672-1.5 1.5-1.5s1.5.672 1.5 1.5-.672 1.5-1.5 1.5-1.5-.672-1.5-1.5z"/></svg> พิพิธภัณฑ์</button>
+      <button class="map-filter-btn" data-cat="shop"    onclick="setMapCat('shop',this)"    data-th="🛍️ ร้านค้า" data-en="🛍️ Shop"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0;" fill="currentColor" xmlns="http://www.w3.org/2000/svg" id="Outline" viewBox="0 0 24 24"><path d="M24,10a.988.988,0,0,0-.024-.217l-1.3-5.868A4.968,4.968,0,0,0,17.792,0H6.208a4.968,4.968,0,0,0-4.88,3.915L.024,9.783A.988.988,0,0,0,0,10v1a3.984,3.984,0,0,0,1,2.643V19a5.006,5.006,0,0,0,5,5H18a5.006,5.006,0,0,0,5-5V13.643A3.984,3.984,0,0,0,24,11ZM2,10.109l1.28-5.76A2.982,2.982,0,0,1,6.208,2H7V5A1,1,0,0,0,9,5V2h6V5a1,1,0,0,0,2,0V2h.792A2.982,2.982,0,0,1,20.72,4.349L22,10.109V11a2,2,0,0,1-2,2H19a2,2,0,0,1-2-2,1,1,0,0,0-2,0,2,2,0,0,1-2,2H11a2,2,0,0,1-2-2,1,1,0,0,0-2,0,2,2,0,0,1-2,2H4a2,2,0,0,1-2-2ZM18,22H6a3,3,0,0,1-3-3V14.873A3.978,3.978,0,0,0,4,15H5a3.99,3.99,0,0,0,3-1.357A3.99,3.99,0,0,0,11,15h2a3.99,3.99,0,0,0,3-1.357A3.99,3.99,0,0,0,19,15h1a3.978,3.978,0,0,0,1-.127V19A3,3,0,0,1,18,22Z"/></svg> ร้านค้า</button>
+      <button class="map-filter-btn" data-cat="gov"     onclick="setMapCat('gov',this)"     data-th="🏢 ราชการ" data-en="🏢 Government">🏢 ราชการ</button>
+      <button class="map-filter-btn" data-cat="history" onclick="setMapCat('history',this)" data-th="🏺 ประวัติศาสตร์" data-en="🏺 History">🏺 ประวัติศาสตร์</button>
+      <button class="map-filter-btn" data-cat="train"   onclick="setMapCat('train',this)"   data-th="🚂 รถไฟ" data-en="🚂 Train">🚂 รถไฟ</button>
+    </div>
+
+    <!-- Place list -->
+    <div id="placeList" class="flex-1 overflow-y-auto"></div>
+
+    <!-- Legend -->
+    <div class="p-4 border-t border-subtle">
+      <p class="text-xs text-muted mb-2 font-medium" data-th="สัญลักษณ์" data-en="Legend">สัญลักษณ์</p>
+      <div class="grid grid-cols-2 gap-1">
+        <div class="flex items-center gap-1.5 text-xs text-muted"><div class="dot" style="background:#0ea5e9"></div><span data-th="ชายหาด" data-en="Beach">ชายหาด</span></div>
+        <div class="flex items-center gap-1.5 text-xs text-muted"><div class="dot" style="background:#f59e0b"></div><span data-th="คาเฟ่" data-en="Café">คาเฟ่</span></div>
+        <div class="flex items-center gap-1.5 text-xs text-muted"><div class="dot" style="background:#10b981"></div><span data-th="ที่พัก" data-en="Hotel">ที่พัก</span></div>
+        <div class="flex items-center gap-1.5 text-xs text-muted"><div class="dot" style="background:#ef4444"></div><span data-th="อาหาร" data-en="Food">อาหาร</span></div>
+        <div class="flex items-center gap-1.5 text-xs text-muted"><div class="dot" style="background:#8b5cf6"></div><span data-th="วัด" data-en="Temple">วัด</span></div>
+        <div class="flex items-center gap-1.5 text-xs text-muted"><div class="dot" style="background:#6366f1"></div><span data-th="พิพิธภัณฑ์" data-en="Museum">พิพิธภัณฑ์</span></div>
+        <div class="flex items-center gap-1.5 text-xs text-muted"><div class="dot" style="background:#64748b"></div><span data-th="ราชการ" data-en="Govt">ราชการ</span></div>
+        <div class="flex items-center gap-1.5 text-xs text-muted"><div class="dot" style="background:#1d4ed8"></div><span data-th="รถไฟ" data-en="Train">รถไฟ</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP AREA -->
+  <div class="map-main">
+    <!-- Google Maps Embed -->
+    <iframe id="mapIframe"
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d246717.45830820432!2d99.47033965!3d7.55944155!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x304fe9e2e73a61cf%3A0x30a1a04d22c2dcd2!2z4LiV4Li04LiZ4LiI4LiZ!5e0!3m2!1sth!2sth!4v1714000000000!5m2!1sth!2sth"
+      allowfullscreen loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+
+    <!-- Detail panel (shown on click) -->
+    <div class="detail-panel surface hidden" id="detailPanel">
+      <div id="detailContent"></div>
+    </div>
+
+    <!-- Mobile toggle -->
+    <button onclick="document.getElementById('map-sidebar').classList.toggle('open')"
+      class="md:hidden absolute top-4 left-4 z-10 bg-white dark:bg-ocean-900 shadow-lg rounded-xl px-3 py-2 text-sm font-medium text-ocean-700 dark:text-ocean-300 border border-subtle flex items-center gap-2">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <span data-th="รายการ" data-en="List">รายการ</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const root = document.documentElement;
+if((localStorage.getItem('tt-theme')||'light')==='dark') root.classList.add('dark');
+function toggleTheme(){root.classList.toggle('dark');localStorage.setItem('tt-theme',root.classList.contains('dark')?'dark':'light');}
+
+let lang = localStorage.getItem('tt-lang')||'th';
+function setLang(l){lang=l;localStorage.setItem('tt-lang',l);applyLang(l);renderList();}
+function applyLang(l){
+  document.querySelectorAll('[data-th],[data-en]').forEach(el=>{const t=el.getAttribute('data-'+l);if(t)el.textContent=t;});
+  document.getElementById('btn-th').classList.toggle('active',l==='th');
+  document.getElementById('btn-en').classList.toggle('active',l==='en');
+}
+applyLang(lang);
+
+// CAT COLORS
+const CAT_COLORS = {
+  beach:'#0ea5e9', food:'#ef4444', cafe:'#f59e0b',
+  hotel:'#10b981', temple:'#8b5cf6', museum:'#6366f1',
+  shop:'#14b8a6', gov:'#64748b', history:'#a16207', train:'#1d4ed8'
+};
+
+const PLACES = [
+  {id:1, cat:'beach',   nameT:'เกาะกระดาน',              nameE:'Koh Kradan',           distT:'อ.วังวิเศษ',    distE:'Wang Wiset', lat:7.3481,  lng:99.4147, rating:4.9, icon:'🏝️', descT:'ชายหาดสวยที่สุดในโลก', descE:"World's Best Beach"},
+  {id:2, cat:'beach',   nameT:'ถ้ำมรกต',                 nameE:'Emerald Cave',          distT:'เกาะมุก',       distE:'Koh Muk',    lat:7.3633,  lng:99.3022, rating:4.8, icon:'🌊', descT:'ถ้ำมืดสู่หาดทรายซ่อนเร้น', descE:'Hidden beach inside a cave'},
+  {id:3, cat:'beach',   nameT:'หาดปากเมง',                nameE:'Hat Pak Meng',          distT:'อ.สิเกา',       distE:'Sikao',      lat:7.5356,  lng:99.2853, rating:4.6, icon:'🌅', descT:'หาดยาวสวยและท่าเรือหลัก', descE:'Long beach and main pier'},
+  {id:4, cat:'beach',   nameT:'เกาะมุก',                  nameE:'Koh Muk',               distT:'อ.กันตัง',      distE:'Kantang',    lat:7.3705,  lng:99.3083, rating:4.7, icon:'🏔️', descT:'เกาะเล็กบรรยากาศสงบ', descE:'Peaceful small island'},
+  {id:5, cat:'food',    nameT:'ร้านหมูย่างต้นตำรับ',      nameE:'Original Trang Pork',   distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5594,  lng:99.6118, rating:5.0, icon:'🍖', descT:'หมูย่างตรังต้นตำรับ 30 ปี', descE:'30-year-old authentic roast pork'},
+  {id:6, cat:'food',    nameT:'ตลาดเช้าตรัง',             nameE:'Trang Morning Market',  distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5521,  lng:99.6089, rating:4.7, icon:'🌅', descT:'ตลาดเช้าอาหารท้องถิ่น', descE:'Local food morning market'},
+  {id:7, cat:'cafe',    nameT:'คาเฟ่ริมทะเล',             nameE:'Seaside Café',          distT:'อ.สิเกา',       distE:'Sikao',      lat:7.5312,  lng:99.2763, rating:4.8, icon:'☕', descT:'คาเฟ่วิวทะเล', descE:'Café with sea view'},
+  {id:8, cat:'cafe',    nameT:'บ้านชาวเล คาเฟ่',          nameE:'Chao Le Café',          distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5578,  lng:99.6075, rating:4.6, icon:'🏡', descT:'คาเฟ่วินเทจเมืองเก่า', descE:'Vintage old town café'},
+  {id:9, cat:'hotel',   nameT:'รีสอร์ทอ่าวเมา',           nameE:'Ao Mao Resort',         distT:'อ.กันตัง',      distE:'Kantang',    lat:7.4022,  lng:99.3811, rating:4.5, icon:'🏨', descT:'รีสอร์ทติดทะเล', descE:'Beachfront resort'},
+  {id:10,cat:'hotel',   nameT:'โรงแรมตรังซิตี้',          nameE:'Trang City Hotel',      distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5598,  lng:99.6132, rating:4.3, icon:'🏢', descT:'โรงแรมกลางเมือง', descE:'Downtown hotel'},
+  {id:11,cat:'temple',  nameT:'วัดตะเคียนทอง',            nameE:'Wat Takhian Thong',     distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5567,  lng:99.6094, rating:4.5, icon:'⛩️', descT:'วัดเก่าแก่คู่บ้านคู่เมือง', descE:'Historic city temple'},
+  {id:12,cat:'temple',  nameT:'ศาลเจ้าแม่ม่าน',           nameE:'Chao Mae Man Shrine',   distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5545,  lng:99.6058, rating:4.6, icon:'🏮', descT:'ศาลเจ้าอายุ 200 ปี', descE:'200-year-old shrine'},
+  {id:13,cat:'museum',  nameT:'พิพิธภัณฑ์เมืองตรัง',     nameE:'Trang City Museum',     distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5589,  lng:99.6105, rating:4.4, icon:'🏛️', descT:'ประวัติศาสตร์และวัฒนธรรมตรัง', descE:'Trang history & culture'},
+  {id:14,cat:'shop',    nameT:'ถนนคนเดินตรัง',            nameE:'Trang Walking Street',  distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5601,  lng:99.6140, rating:4.5, icon:'🛍️', descT:'ช้อปปิ้งเสาร์-อาทิตย์', descE:'Weekend shopping street'},
+  {id:15,cat:'gov',     nameT:'ศาลากลางจังหวัดตรัง',     nameE:'Trang City Hall',       distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5603,  lng:99.6122, rating:4.0, icon:'🏛️', descT:'ที่ทำการจังหวัดตรัง', descE:'Trang Provincial Hall'},
+  {id:16,cat:'history', nameT:'ย่านเมืองเก่าชิโน-โปรตุเกส',nameE:'Sino-Portuguese Old Town',distT:'อ.เมืองตรัง', distE:'Mueang',    lat:7.5566,  lng:99.6072, rating:4.7, icon:'🏺', descT:'สถาปัตยกรรมอายุ 100+ ปี', descE:'100+ year architecture'},
+  {id:17,cat:'train',   nameT:'สถานีรถไฟตรัง',            nameE:'Trang Railway Station', distT:'อ.เมืองตรัง',   distE:'Mueang',     lat:7.5576,  lng:99.6111, rating:4.3, icon:'🚂', descT:'สถานีรถไฟหลักของจังหวัด', descE:'Main railway station'},
+];
+
+let currentCat = 'all';
+let selectedId = null;
+
+function setMapCat(cat, btn){
+  currentCat = cat;
+  document.querySelectorAll('.map-filter-btn').forEach(b=>{
+    b.classList.remove('active');
+    b.style.background='';
+    b.style.color='';
+  });
+  btn.classList.add('active');
+  if(cat!=='all') btn.style.background = CAT_COLORS[cat]||'#0ea5e9';
+  else btn.style.background = '#0ea5e9';
+  btn.style.color = '#fff';
+  renderList();
+  updateMap(cat);
+}
+
+function renderList(){
+  const q = (document.getElementById('mapSearch').value||'').toLowerCase();
+  const arr = PLACES.filter(p=>{
+    const catOk = currentCat==='all'||p.cat===currentCat;
+    const searchOk = !q||p.nameT.includes(q)||p.nameE.toLowerCase().includes(q);
+    return catOk && searchOk;
+  });
+  document.getElementById('placeCountLabel').textContent = lang==='th'
+    ? `แสดง ${arr.length} สถานที่`
+    : `Showing ${arr.length} places`;
+  document.getElementById('placeList').innerHTML = arr.map(p=>`
+    <div class="place-item ${selectedId===p.id?'selected':''}" onclick="selectPlace(${p.id})">
+      <div class="place-icon-box" style="background:${CAT_COLORS[p.cat]}20">${p.icon}</div>
+      <div class="flex-1 min-w-0">
+        <div class="font-medium text-sm text-ocean-800 dark:text-ocean-200 truncate">${lang==='th'?p.nameT:p.nameE}</div>
+        <div class="text-xs text-muted flex items-center gap-1 mt-0.5">
+          <span style="color:${CAT_COLORS[p.cat]};font-size:10px">★ ${p.rating}</span>
+          <span>·</span>
+          <span>${lang==='th'?p.distT:p.distE}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function selectPlace(id){
+  selectedId = id;
+  renderList();
+  const p = PLACES.find(x=>x.id===id);
+  if(!p) return;
+  // Update map to center on place
+  const newSrc = `https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d8000!2d${p.lng}!3d${p.lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sth!2sth!4v1714000000000!5m2!1sth!2sth`;
+  document.getElementById('mapIframe').src = newSrc;
+  // Show detail panel
+  const panel = document.getElementById('detailPanel');
+  panel.classList.remove('hidden');
+  document.getElementById('detailContent').innerHTML = `
+    <div style="height:100px;background:linear-gradient(135deg,${CAT_COLORS[p.cat]}99,${CAT_COLORS[p.cat]});display:flex;align-items:center;justify-content:center;font-size:44px">${p.icon}</div>
+    <div class="p-4">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <h3 class="font-heading font-bold text-ocean-900 dark:text-ocean-100">${lang==='th'?p.nameT:p.nameE}</h3>
+        <button onclick="document.getElementById('detailPanel').classList.add('hidden')" class="text-muted hover:text-ocean-500 flex-shrink-0 text-lg leading-none">×</button>
+      </div>
+      <p class="text-muted text-sm mb-3">${lang==='th'?p.descT:p.descE}</p>
+      <div class="flex items-center gap-2 text-xs text-muted mb-3">
+        <span style="color:${CAT_COLORS[p.cat]}">★ ${p.rating}</span>
+        <span>·</span>
+        <span>📍 ${lang==='th'?p.distT:p.distE}</span>
+      </div>
+      <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank"
+        class="block text-center bg-ocean-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-ocean-600 transition-colors">
+        ${lang==='th'?'เปิดใน Google Maps':'Open in Google Maps'}
+      </a>
+    </div>`;
+}
+
+function updateMap(cat){
+  // Reset to full Trang view
+  document.getElementById('mapIframe').src = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d246717.45830820432!2d99.47033965!3d7.55944155!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x304fe9e2e73a61cf%3A0x30a1a04d22c2dcd2!2z4LiV4Li04LiZ4LiI4LiZ!5e0!3m2!1sth!2sth!4v1714000000000!5m2!1sth!2sth`;
+  document.getElementById('detailPanel').classList.add('hidden');
+  selectedId = null;
+}
+
+renderList();
+</script>
+</body>
+</html>

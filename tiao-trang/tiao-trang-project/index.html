@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เที่ยวตรัง | Tiao Trang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ocean: {
+              50:  '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+              950: '#082f49',
+            },
+            sand: {
+              50:  '#fdfaf4',
+              100: '#faf3e0',
+              200: '#f5e6c2',
+              300: '#efd09a',
+              400: '#e5b86a',
+              500: '#d4993c',
+            }
+          },
+          fontFamily: {
+            sans:    ['Sarabun', 'sans-serif'],
+            heading: ['Prompt', 'sans-serif'],
+            serif:   ['Playfair Display', 'serif'],
+          },
+          animation: {
+            'fade-up':   'fadeUp 0.7s ease forwards',
+            'fade-in':   'fadeIn 0.5s ease forwards',
+            'wave':      'wave 8s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp:  { from: { opacity: '0', transform: 'translateY(28px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+            fadeIn:  { from: { opacity: '0' }, to: { opacity: '1' } },
+            wave:    { '0%,100%': { transform: 'translateX(0)' }, '50%': { transform: 'translateX(-30px)' } },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --nav-bg:      rgba(255,255,255,0.92);
+      --nav-border:  rgba(14,165,233,0.15);
+      --hero-overlay: linear-gradient(to right, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.18) 55%, transparent 100%);
+    }
+    .dark {
+      --nav-bg:      rgba(8,47,73,0.95);
+      --nav-border:  rgba(56,189,248,0.18);
+      --hero-overlay: linear-gradient(to right, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.22) 55%, transparent 100%);
+    }
+    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: 'Sarabun', sans-serif; transition: background .3s, color .3s; }
+
+    /* NAV — transparent on hero, solid on scroll */
+    #navbar {
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transition: all .35s ease;
+    }
+    #navbar.scrolled {
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--nav-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 2px 24px rgba(7,89,133,0.10);
+    }
+    /* Nav links สีขาวตอนอยู่บน hero */
+    #navbar:not(.scrolled) .nav-link { color: rgba(255,255,255,0.9); }
+    #navbar:not(.scrolled) .nav-link::after { background: #fff; }
+    #navbar:not(.scrolled) .lang-btn { color: rgba(255,255,255,0.9); border-color: rgba(255,255,255,0.5); }
+    #navbar:not(.scrolled) .lang-btn.active { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.8); color: #fff; }
+    #navbar:not(.scrolled) #navLogoText { color: #fff !important; }
+    #navbar:not(.scrolled) #navLogoSub { color: rgba(255,255,255,0.65) !important; }
+    .nav-link {
+      position: relative; font-size: 0.875rem; font-weight: 500; padding: 4px 0;
+      color: inherit; text-decoration: none; transition: color .2s;
+    }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px;
+      background: #0ea5e9; border-radius: 2px; transition: width .25s;
+    }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+    /* HERO — rูปเต็มจอ ไม่มีคลื่น */
+
+    /* CARDS */
+    .place-card {
+      transition: transform .3s, box-shadow .3s;
+      border-radius: 16px; overflow: hidden;
+    }
+    .place-card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(7,89,133,0.18); }
+    .place-card .card-img { transition: transform .4s; }
+    .place-card:hover .card-img { transform: scale(1.06); }
+
+    /* HIGHLIGHT CARD */
+    .hl-card {
+      position: relative; overflow: hidden; border-radius: 20px; cursor: pointer;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .hl-card:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 24px 52px rgba(7,89,133,0.2); }
+    .hl-card .hl-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(7,89,133,0.85) 0%, transparent 55%);
+      transition: opacity .3s;
+    }
+    .hl-card:hover .hl-overlay { opacity: 0.9; }
+
+    /* THEME TOGGLE */
+    .theme-toggle {
+      width: 44px; height: 24px; border-radius: 12px; position: relative; cursor: pointer;
+      background: #0ea5e9; border: none; transition: background .3s; flex-shrink: 0;
+    }
+    .dark .theme-toggle { background: #075985; }
+    .theme-toggle::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%; background: #fff;
+      transition: transform .3s;
+    }
+    .dark .theme-toggle::after { transform: translateX(20px); }
+
+    /* LANG TOGGLE */
+    .lang-btn {
+      font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 8px;
+      border: 1.5px solid currentColor; cursor: pointer; transition: all .2s;
+      background: transparent;
+    }
+    .lang-btn.active {
+      background: #0ea5e9; border-color: #0ea5e9; color: #fff;
+    }
+
+    /* SECTION TITLE */
+    .section-eyebrow {
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #0ea5e9;
+    }
+    .section-title { font-family: 'Prompt', sans-serif; font-weight: 600; }
+
+    /* STATS */
+    .stat-item { position: relative; }
+    .stat-item:not(:last-child)::after {
+      content: ''; position: absolute; right: 0; top: 20%; height: 60%;
+      width: 1px; background: rgba(14,165,233,0.25);
+    }
+
+    /* CATEGORY CHIP */
+    .cat-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 16px; border-radius: 50px; font-size: 0.83rem; font-weight: 500;
+      border: 1.5px solid transparent; cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .cat-chip:hover { border-color: #0ea5e9; color: #0ea5e9; }
+    .cat-chip.active { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+
+    /* SEARCH */
+    .search-bar {
+      display: flex; align-items: center; gap: 0;
+      background: #fff; border-radius: 50px; overflow: hidden;
+      box-shadow: 0 4px 24px rgba(7,89,133,0.18);
+      max-width: 520px; width: 100%;
+    }
+    .search-bar input {
+      flex: 1; border: none; outline: none; padding: 14px 20px;
+      font-family: 'Sarabun', sans-serif; font-size: 0.95rem;
+      background: transparent; color: #0c4a6e;
+    }
+    .search-bar input::placeholder { color: #94a3b8; }
+    .search-bar button {
+      background: #0ea5e9; color: #fff; border: none;
+      padding: 12px 24px; font-family: 'Sarabun', sans-serif;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      border-radius: 0 50px 50px 0; transition: background .2s;
+    }
+    .search-bar button:hover { background: #0284c7; }
+
+    /* SCROLL REVEAL */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* DARK MODE SURFACE */
+    .dark body { background: #06172a; color: #e0f2fe; }
+    .surface { background: #fff; }
+    .dark .surface { background: #0c2840; }
+    .surface-2 { background: #f0f9ff; }
+    .dark .surface-2 { background: #071f35; }
+    .text-body { color: #1e3a5f; }
+    .dark .text-body { color: #bae6fd; }
+    .text-muted { color: #64748b; }
+    .dark .text-muted { color: #7dd3fc; opacity: 0.7; }
+    .border-subtle { border-color: rgba(14,165,233,0.12); }
+    .dark .border-subtle { border-color: rgba(56,189,248,0.15); }
+
+    /* MOBILE NAV */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: block; }
+  </style>
+</head>
+
+<body class="surface-2 text-body transition-colors duration-300" style="margin:0;padding:0;overflow-x:hidden;">
+
+<!-- ═══════════════════════════ NAVBAR ═══════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-2 no-underline">
+        <div class="w-8 h-8 rounded-lg bg-ocean-500 flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M3 17c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3 12c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            <circle cx="12" cy="6" r="3" fill="white" opacity=".9"/>
+          </svg>
+        </div>
+        <div>
+          <span id="navLogoText" class="font-heading font-700 text-ocean-700 dark:text-ocean-300 text-lg leading-none" style="transition:color .35s;">เที่ยวตรัง</span>
+          <span id="navLogoSub" class="block text-xs text-ocean-400 font-sans leading-none" style="transition:color .35s;">TIAO TRANG</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden md:flex items-center gap-7 text-ocean-800 dark:text-ocean-200">
+        <a href="index.html"     class="nav-link active"  data-th="หน้าแรก"              data-en="Home">หน้าแรก</a>
+        <a href="places.html"    class="nav-link"          data-th="สถานที่ท่องเที่ยว"   data-en="Attractions">สถานที่ท่องเที่ยว</a>
+        <a href="calendar.html"  class="nav-link"          data-th="ปฏิทินกิจกรรม"       data-en="Events">ปฏิทินกิจกรรม</a>
+        <a href="planner.html"   class="nav-link"          data-th="วางแผนการท่องเที่ยว" data-en="Trip Planner">วางแผนการท่องเที่ยว</a>
+        <a href="map.html"       class="nav-link"          data-th="แผนที่ตรัง"           data-en="Map">แผนที่ตรัง</a>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-3">
+        <!-- Lang -->
+        <div class="hidden sm:flex items-center gap-1">
+          <button class="lang-btn active" id="btn-th" onclick="setLang('th')">TH</button>
+          <button class="lang-btn text-ocean-500 dark:text-ocean-300" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <!-- Theme -->
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle dark mode"></button>
+        <!-- Mobile menu btn -->
+        <button class="md:hidden text-ocean-700 dark:text-ocean-300 p-1" id="menuBtn" onclick="toggleMenu()">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="md:hidden border-t border-subtle pb-4 pt-2">
+      <div class="flex flex-col gap-1">
+        <a href="index.html"    class="py-2 px-3 rounded-lg text-ocean-700 dark:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900 font-medium" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+        <a href="places.html"   class="py-2 px-3 rounded-lg text-ocean-700 dark:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900 font-medium" data-th="สถานที่ท่องเที่ยว" data-en="Attractions">สถานที่ท่องเที่ยว</a>
+        <a href="calendar.html" class="py-2 px-3 rounded-lg text-ocean-700 dark:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900 font-medium" data-th="ปฏิทินกิจกรรม" data-en="Events">ปฏิทินกิจกรรม</a>
+        <a href="planner.html"  class="py-2 px-3 rounded-lg text-ocean-700 dark:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900 font-medium" data-th="วางแผนการท่องเที่ยว" data-en="Trip Planner">วางแผนการท่องเที่ยว</a>
+        <a href="map.html"      class="py-2 px-3 rounded-lg text-ocean-700 dark:text-ocean-300 hover:bg-ocean-50 dark:hover:bg-ocean-900 font-medium" data-th="แผนที่ตรัง" data-en="Map">แผนที่ตรัง</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+<section id="hero" style="position:relative;width:100%;height:calc(100vh + 64px);min-height:664px;overflow:hidden;display:flex;align-items:flex-end;margin-top:-64px;">
+
+  <!-- ── SLIDESHOW BACKGROUND เต็มจอตั้งแต่บนสุด ── -->
+  <div id="heroSlideshow" style="position:absolute;inset:0;z-index:0;">
+    <div class="hero-slide active" style="position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.4s ease;"
+      data-bg="https://drive.google.com/thumbnail?id=1yVH2HeHxL8kzehv5tIvsdscDpQWjHxRK&sz=w1920"
+      data-fallback="linear-gradient(160deg,#0c4a6e 0%,#0369a1 45%,#0ea5e9 100%)"
+      data-label-th="เกาะกระดาน" data-label-en="Koh Kradan">
+    </div>
+    <div class="hero-slide" style="position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.4s ease;opacity:0;"
+      data-bg="https://drive.google.com/thumbnail?id=1GmG7ziYSQ42EDUn1aSTf8-zLALNYWsIT&sz=w1920"
+      data-fallback="linear-gradient(160deg,#134e4a 0%,#0d9488 50%,#0ea5e9 100%)"
+      data-label-th="หอนาฬิกาตรัง" data-label-en="Trang Clock Tower">
+    </div>
+    <div class="hero-slide" style="position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.4s ease;opacity:0;"
+      data-bg="https://drive.google.com/thumbnail?id=1QQyZ1BOAL1QcQ53wLeEfEOEdPZwgrJ9g&sz=w1920"
+      data-fallback="linear-gradient(160deg,#1e3a8a 0%,#2563eb 50%,#38bdf8 100%)"
+      data-label-th="วงเวียนพะยูน" data-label-en="Dugong Roundabout">
+    </div>
+    <div class="hero-slide" style="position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.4s ease;opacity:0;"
+      data-bg="https://drive.google.com/thumbnail?id=1yjLxYCXsHSZOpiSkujOu1ukTfXTJ8UL-&sz=w1920"
+      data-fallback="linear-gradient(160deg,#7c2d12 0%,#92400e 50%,#d97706 100%)"
+      data-label-th="ย่านเมืองเก่าตรัง" data-label-en="Trang Old Town">
+    </div>
+    <!-- Overlay บางๆ ให้อ่านข้อความได้ รูปยังสวยชัด -->
+    <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6) 0%,rgba(0,0,0,0.2) 35%,rgba(0,0,0,0.08) 60%,transparent 100%),linear-gradient(to right,rgba(0,0,0,0.35) 0%,transparent 50%);z-index:1;pointer-events:none;"></div>
+  </div>
+
+  <!-- ── CONTENT ── -->
+  <div style="position:relative;z-index:10;width:100%;max-width:1280px;margin:0 auto;padding:0 40px 80px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+
+    <!-- Left: text + search -->
+    <div style="max-width:580px;">
+      <!-- Eyebrow -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;animation:fadeUp .7s .1s ease both;opacity:0;animation-fill-mode:forwards;">
+        <div style="width:28px;height:1px;background:rgba(255,255,255,0.7);"></div>
+        <span style="font-size:.75rem;color:rgba(255,255,255,0.8);letter-spacing:.2em;font-weight:500;text-transform:uppercase;">Trang, Thailand</span>
+      </div>
+
+      <!-- Heading -->
+      <h1 class="font-heading" style="font-size:clamp(2.8rem,5.5vw,4.4rem);font-weight:700;color:#fff;line-height:1.12;margin-bottom:14px;animation:fadeUp .8s .2s ease both;opacity:0;animation-fill-mode:forwards;text-shadow:0 2px 24px rgba(0,0,0,0.35);">
+        ค้นพบ<span style="color:#7dd3fc;">ความงาม</span><br/>แห่งตรัง
+      </h1>
+
+      <!-- Sub -->
+      <p style="font-size:1rem;color:rgba(255,255,255,.85);font-weight:300;line-height:1.7;margin-bottom:8px;animation:fadeUp .8s .32s ease both;opacity:0;animation-fill-mode:forwards;" data-th="ทะเลใส · เกาะสวย · อาหารรสเลิศ · วัฒนธรรมอันงดงาม" data-en="Crystal Sea · Pristine Islands · Culinary Delights · Rich Culture">ทะเลใส · เกาะสวย · อาหารรสเลิศ · วัฒนธรรมอันงดงาม</p>
+      <p style="font-size:.8rem;color:rgba(186,230,253,.65);margin-bottom:28px;animation:fadeUp .8s .4s ease both;opacity:0;animation-fill-mode:forwards;">Trang Province · Southern Thailand</p>
+
+      <!-- Search pill -->
+      <div style="animation:fadeUp .8s .48s ease both;opacity:0;animation-fill-mode:forwards;">
+        <div style="display:flex;align-items:center;background:#fff;border-radius:50px;overflow:hidden;max-width:460px;box-shadow:0 8px 32px rgba(0,0,0,0.3);">
+          <svg style="margin-left:16px;flex-shrink:0;" width="17" height="17" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="#94a3b8" stroke-width="2"/><path stroke="#94a3b8" stroke-width="2" stroke-linecap="round" d="m21 21-3.5-3.5"/></svg>
+          <input id="heroSearch" type="text" placeholder="ค้นหาสถานที่ กิจกรรม..." data-th-placeholder="ค้นหาสถานที่ กิจกรรม..." data-en-placeholder="Search places, activities..." style="flex:1;border:none;outline:none;padding:13px 14px;font-family:'Sarabun',sans-serif;font-size:.92rem;color:#0c4a6e;background:transparent;" onkeydown="if(event.key==='Enter')doSearch()"/>
+          <button onclick="doSearch()" style="background:#0ea5e9;color:#fff;border:none;padding:11px 20px;font-family:'Sarabun',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;border-radius:0 50px 50px 0;transition:background .2s;white-space:nowrap;" onmouseover="this.style.background='#0284c7'" onmouseout="this.style.background='#0ea5e9'" data-th="ค้นหา" data-en="Search">ค้นหา</button>
+        </div>
+      </div>
+
+      <!-- Quick tags -->
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;animation:fadeUp .8s .56s ease both;opacity:0;animation-fill-mode:forwards;">
+        <a href="places.html?cat=beach" style="font-size:.76rem;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.4);border-radius:50px;padding:5px 13px;text-decoration:none;background:rgba(255,255,255,.1);transition:background .2s;" onmouseover="this.style.background='rgba(255,255,255,.22)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" data-th="🏖️ ชายหาด" data-en="🏖️ Beach">🏖️ ชายหาด</a>
+        <a href="places.html?cat=food"  style="font-size:.76rem;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.4);border-radius:50px;padding:5px 13px;text-decoration:none;background:rgba(255,255,255,.1);transition:background .2s;" onmouseover="this.style.background='rgba(255,255,255,.22)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" data-th="🍖 หมูย่างตรัง" data-en="🍖 Moo Yang">🍖 หมูย่างตรัง</a>
+        <a href="places.html?cat=beach" style="font-size:.76rem;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.4);border-radius:50px;padding:5px 13px;text-decoration:none;background:rgba(255,255,255,.1);transition:background .2s;" onmouseover="this.style.background='rgba(255,255,255,.22)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" data-th="🏝️ เกาะ" data-en="🏝️ Islands">🏝️ เกาะ</a>
+        <a href="places.html?cat=dive"  style="font-size:.76rem;color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.4);border-radius:50px;padding:5px 13px;text-decoration:none;background:rgba(255,255,255,.1);transition:background .2s;" onmouseover="this.style.background='rgba(255,255,255,.22)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" data-th="🤿 ดำน้ำ" data-en="🤿 Diving">🤿 ดำน้ำ</a>
+      </div>
+    </div>
+
+    <!-- Right: Stats box -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,0.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;border:1px solid rgba(255,255,255,0.18);overflow:hidden;animation:fadeUp .8s .6s ease both;opacity:0;animation-fill-mode:forwards;align-self:flex-end;margin-bottom:4px;">
+      <div style="padding:18px 28px;text-align:center;border-right:1px solid rgba(255,255,255,0.15);">
+        <div class="font-heading" style="font-size:1.8rem;font-weight:700;color:#fff;">46+</div>
+        <div style="font-size:.72rem;color:rgba(186,230,253,.85);margin-top:2px;" data-th="สถานที่" data-en="Places">สถานที่</div>
+      </div>
+      <div style="padding:18px 28px;text-align:center;border-right:1px solid rgba(255,255,255,0.15);">
+        <div class="font-heading" style="font-size:1.8rem;font-weight:700;color:#fff;">7</div>
+        <div style="font-size:.72rem;color:rgba(186,230,253,.85);margin-top:2px;" data-th="เกาะสวยงาม" data-en="Islands">เกาะสวยงาม</div>
+      </div>
+      <div style="padding:18px 28px;text-align:center;">
+        <div class="font-heading" style="font-size:1.8rem;font-weight:700;color:#fff;">4.8</div>
+        <div style="font-size:.72rem;color:rgba(186,230,253,.85);margin-top:2px;" data-th="คะแนนเฉลี่ย" data-en="Avg Rating">คะแนนเฉลี่ย</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide label ซ้ายล่าง -->
+  <div id="slideLabel" style="position:absolute;bottom:52px;left:40px;z-index:10;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .5s;">
+    <div style="width:6px;height:6px;border-radius:50%;background:#7dd3fc;flex-shrink:0;"></div>
+    <span id="slideLabelText" style="font-size:.7rem;color:rgba(186,230,253,.85);letter-spacing:.1em;text-transform:uppercase;"></span>
+  </div>
+
+  <!-- Dots กลางล่าง -->
+  <div style="position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:8px;align-items:center;">
+    <div class="slide-dot" data-idx="0" onclick="goSlide(0)" style="width:28px;height:5px;border-radius:3px;background:#7dd3fc;cursor:pointer;transition:all .3s;"></div>
+    <div class="slide-dot" data-idx="1" onclick="goSlide(1)" style="width:8px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);cursor:pointer;transition:all .3s;"></div>
+    <div class="slide-dot" data-idx="2" onclick="goSlide(2)" style="width:8px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);cursor:pointer;transition:all .3s;"></div>
+    <div class="slide-dot" data-idx="3" onclick="goSlide(3)" style="width:8px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);cursor:pointer;transition:all .3s;"></div>
+  </div>
+
+  <!-- Scroll hint ขวาล่าง -->
+  <div class="animate-bounce" style="position:absolute;bottom:28px;right:36px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:3px;">
+    <span style="font-size:.65rem;color:rgba(255,255,255,.5);letter-spacing:.1em;text-transform:uppercase;" data-th="เลื่อนดู" data-en="Scroll">เลื่อนดู</span>
+    <svg width="13" height="13" fill="none" viewBox="0 0 24 24"><path stroke="rgba(255,255,255,.45)" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 15l7 7 7-7"/></svg>
+  </div>
+
+</section>
+
+<script>
+// ── HERO SLIDESHOW ─────────────────────────────────────────────
+(function(){
+  const slides   = document.querySelectorAll('.hero-slide');
+  const dots     = document.querySelectorAll('.slide-dot');
+  const label    = document.getElementById('slideLabel');
+  const labelTxt = document.getElementById('slideLabelText');
+  let current = 0, timer;
+
+  slides.forEach(slide => {
+    const imgUrl   = slide.dataset.bg;
+    const fallback = slide.dataset.fallback;
+    if (imgUrl) {
+      const img  = new Image();
+      img.onload  = () => { slide.style.backgroundImage = `url('${imgUrl}')`; };
+      img.onerror = () => { slide.style.background = fallback; };
+      img.src = imgUrl;
+    } else {
+      slide.style.background = fallback;
+    }
+  });
+
+  function goSlide(idx) {
+    clearInterval(timer);
+    const lang = localStorage.getItem('tt-lang') || 'th';
+    slides[current].style.opacity = '0';
+    dots[current].style.width    = '8px';
+    dots[current].style.background = 'rgba(255,255,255,.35)';
+    current = idx;
+    slides[current].style.opacity = '1';
+    dots[current].style.width    = '28px';
+    dots[current].style.background = '#7dd3fc';
+    const txt = lang === 'th' ? slides[current].dataset.labelTh : slides[current].dataset.labelEn;
+    labelTxt.textContent = txt || '';
+    label.style.opacity = '1';
+    timer = setInterval(nextSlide, 10000);
+  }
+
+  function nextSlide() { goSlide((current + 1) % slides.length); }
+  window.goSlide = goSlide;
+  goSlide(0);
+})();
+</script>
+
+<!-- ═══════════════════════════ HIGHLIGHTS ═══════════════════════════ -->
+<section class="py-20 surface">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-12 reveal">
+      <p class="section-eyebrow mb-2" data-th="จุดเด่นของตรัง" data-en="What Makes Trang Special">จุดเด่นของตรัง</p>
+      <h2 class="section-title text-3xl text-ocean-900 dark:text-ocean-100" data-th="ประสบการณ์ที่ไม่ควรพลาด" data-en="Experiences Not to Miss">ประสบการณ์ที่ไม่ควรพลาด</h2>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 1 -->
+      <div class="hl-card reveal" style="transition-delay:.05s" onclick="location.href='places.html?cat=beach'">
+        <div style="height:260px;background:linear-gradient(145deg,#075985,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:64px;">🌊</div>
+        <div class="hl-overlay"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-4">
+          <div class="text-xs text-ocean-200 mb-1 font-medium" data-th="ทะเล & ชายหาด" data-en="Sea & Beach">ทะเล & ชายหาด</div>
+          <h3 class="text-white font-heading font-600 text-lg leading-tight" data-th="ทะเลใสสีฟ้าคราม" data-en="Crystal Clear Sea">ทะเลใสสีฟ้าคราม</h3>
+          <p class="text-ocean-200 text-xs mt-1" data-th="เกาะกระดาน · หาดปากเมง · เกาะมุก" data-en="Koh Kradan · Hat Pak Meng · Koh Muk">เกาะกระดาน · หาดปากเมง · เกาะมุก</p>
+        </div>
+      </div>
+      <!-- Card 2 -->
+      <div class="hl-card reveal" style="transition-delay:.1s" onclick="location.href='places.html?cat=food'">
+        <div style="height:260px;background:linear-gradient(145deg,#7c2d12,#c2410c);display:flex;align-items:center;justify-content:center;font-size:64px;">🍖</div>
+        <div class="hl-overlay" style="background:linear-gradient(to top,rgba(124,45,18,0.9) 0%,transparent 55%)"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-4">
+          <div class="text-xs text-orange-200 mb-1 font-medium" data-th="อาหารขึ้นชื่อ" data-en="Local Cuisine">อาหารขึ้นชื่อ</div>
+          <h3 class="text-white font-heading font-600 text-lg leading-tight" data-th="หมูย่างตรัง" data-en="Trang Roast Pork">หมูย่างตรัง</h3>
+          <p class="text-orange-200 text-xs mt-1" data-th="อาหารระดับตำนาน ต้นกำเนิดที่ตรัง" data-en="A legendary dish originating from Trang">อาหารระดับตำนาน ต้นกำเนิดที่ตรัง</p>
+        </div>
+      </div>
+      <!-- Card 3 -->
+      <div class="hl-card reveal" style="transition-delay:.15s" onclick="location.href='places.html?cat=culture'">
+        <div style="height:260px;background:linear-gradient(145deg,#134e4a,#0d9488);display:flex;align-items:center;justify-content:center;font-size:64px;">🏛️</div>
+        <div class="hl-overlay" style="background:linear-gradient(to top,rgba(19,78,74,0.9) 0%,transparent 55%)"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-4">
+          <div class="text-xs text-teal-200 mb-1 font-medium" data-th="วัฒนธรรม" data-en="Culture">วัฒนธรรม</div>
+          <h3 class="text-white font-heading font-600 text-lg leading-tight" data-th="เมืองเก่าชิโน-โปรตุเกส" data-en="Sino-Portuguese Heritage">เมืองเก่าชิโน-โปรตุเกส</h3>
+          <p class="text-teal-200 text-xs mt-1" data-th="สถาปัตยกรรมผสมผสานอายุกว่า 100 ปี" data-en="100+ year old mixed architecture">สถาปัตยกรรมผสมผสานอายุกว่า 100 ปี</p>
+        </div>
+      </div>
+      <!-- Card 4 -->
+      <div class="hl-card reveal" style="transition-delay:.2s" onclick="location.href='places.html?cat=dive'">
+        <div style="height:260px;background:linear-gradient(145deg,#1e3a8a,#2563eb);display:flex;align-items:center;justify-content:center;font-size:64px;">🤿</div>
+        <div class="hl-overlay" style="background:linear-gradient(to top,rgba(30,58,138,0.9) 0%,transparent 55%)"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-4">
+          <div class="text-xs text-blue-200 mb-1 font-medium" data-th="กีฬาทางน้ำ" data-en="Water Sports">กีฬาทางน้ำ</div>
+          <h3 class="text-white font-heading font-600 text-lg leading-tight" data-th="ดำน้ำโลกใต้ทะเล" data-en="Underwater Diving">ดำน้ำโลกใต้ทะเล</h3>
+          <p class="text-blue-200 text-xs mt-1" data-th="แนวปะการังสมบูรณ์ ปลาหลากสีสัน" data-en="Pristine coral reefs, colorful marine life">แนวปะการังสมบูรณ์ ปลาหลากสีสัน</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FEATURED PLACES ═══════════════════════════ -->
+<section class="py-20 surface-2">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="flex items-end justify-between mb-10 reveal">
+      <div>
+        <p class="section-eyebrow mb-2" data-th="สถานที่แนะนำ" data-en="Featured Places">สถานที่แนะนำ</p>
+        <h2 class="section-title text-3xl text-ocean-900 dark:text-ocean-100" data-th="ไม่ควรพลาดเมื่อมาตรัง" data-en="Must-Visit in Trang">ไม่ควรพลาดเมื่อมาตรัง</h2>
+      </div>
+      <a href="places.html" class="hidden sm:flex items-center gap-1.5 text-ocean-500 text-sm font-600 hover:gap-3 transition-all" data-th="ดูทั้งหมด →" data-en="View all →">ดูทั้งหมด →</a>
+    </div>
+
+    <!-- Category Chips -->
+    <div class="flex gap-2 flex-wrap mb-8 reveal">
+      <button class="cat-chip active surface border-subtle text-ocean-700 dark:text-ocean-300" data-cat="all" data-th="ทั้งหมด" data-en="All" onclick="filterPlaces('all',this)">ทั้งหมด</button>
+      <button class="cat-chip surface border-subtle text-ocean-700 dark:text-ocean-300" data-cat="beach" data-th="ชายหาด" data-en="Beach" onclick="filterPlaces('beach',this)">ชายหาด</button>
+      <button class="cat-chip surface border-subtle text-ocean-700 dark:text-ocean-300" data-cat="food" data-th="ร้านอาหาร" data-en="Restaurant" onclick="filterPlaces('food',this)">ร้านอาหาร</button>
+      <button class="cat-chip surface border-subtle text-ocean-700 dark:text-ocean-300" data-cat="cafe" data-th="คาเฟ่" data-en="Café" onclick="filterPlaces('cafe',this)">คาเฟ่</button>
+      <button class="cat-chip surface border-subtle text-ocean-700 dark:text-ocean-300" data-cat="temple" data-th="วัด/ศาลเจ้า" data-en="Temple" onclick="filterPlaces('temple',this)">วัด/ศาลเจ้า</button>
+    </div>
+
+    <!-- Places Grid -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="places-grid">
+
+      <div class="place-card surface border border-subtle reveal" data-cat="beach">
+        <div style="height:200px;overflow:hidden;position:relative;">
+          <div class="card-img w-full h-full" style="background:linear-gradient(135deg,#075985,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:64px;">🏝️</div>
+          <span class="absolute top-3 left-3 bg-white/90 dark:bg-ocean-900/90 text-ocean-700 dark:text-ocean-300 text-xs font-600 px-3 py-1 rounded-full" data-th="ชายหาด" data-en="Beach">ชายหาด</span>
+          <span class="absolute top-3 right-3 bg-ocean-500 text-white text-xs font-600 px-3 py-1 rounded-full">★ 4.9</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-heading font-600 text-ocean-900 dark:text-ocean-100 text-lg mb-1" data-th="เกาะกระดาน" data-en="Koh Kradan">เกาะกระดาน</h3>
+          <p class="text-muted text-sm mb-3 line-clamp-2" data-th="ชายหาดทรายขาวน้ำใสสีฟ้าคราม หนึ่งในเกาะสวยที่สุดของประเทศไทย" data-en="White sand beach with crystal clear turquoise water, one of Thailand's most beautiful islands">ชายหาดทรายขาวน้ำใสสีฟ้าคราม หนึ่งในเกาะสวยที่สุดของประเทศไทย</p>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-muted flex items-center gap-1">
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+              <span data-th="อ.วังวิเศษ" data-en="Wang Wiset District">อ.วังวิเศษ</span>
+            </span>
+            <a href="places.html" class="text-xs text-ocean-500 font-600 hover:text-ocean-700" data-th="ดูเพิ่มเติม →" data-en="View more →">ดูเพิ่มเติม →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="place-card surface border border-subtle reveal" data-cat="food" style="transition-delay:.1s">
+        <div style="height:200px;overflow:hidden;position:relative;">
+          <div class="card-img w-full h-full" style="background:linear-gradient(135deg,#7c2d12,#c2410c);display:flex;align-items:center;justify-content:center;font-size:64px;">🍽️</div>
+          <span class="absolute top-3 left-3 bg-white/90 dark:bg-ocean-900/90 text-ocean-700 dark:text-ocean-300 text-xs font-600 px-3 py-1 rounded-full" data-th="ร้านอาหาร" data-en="Restaurant">ร้านอาหาร</span>
+          <span class="absolute top-3 right-3 bg-ocean-500 text-white text-xs font-600 px-3 py-1 rounded-full">★ 5.0</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-heading font-600 text-ocean-900 dark:text-ocean-100 text-lg mb-1" data-th="ร้านหมูย่างต้นตำรับ" data-en="Original Trang Roast Pork">ร้านหมูย่างต้นตำรับ</h3>
+          <p class="text-muted text-sm mb-3 line-clamp-2" data-th="หมูย่างตรังรสชาติดั้งเดิม เปิดมาแล้วกว่า 30 ปี เมนูต้องสั่ง" data-en="Authentic Trang-style roast pork, open for over 30 years. A must-order dish">หมูย่างตรังรสชาติดั้งเดิม เปิดมาแล้วกว่า 30 ปี เมนูต้องสั่ง</p>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-muted flex items-center gap-1">
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+              <span data-th="อ.เมืองตรัง" data-en="Mueang Trang">อ.เมืองตรัง</span>
+            </span>
+            <a href="places.html" class="text-xs text-ocean-500 font-600 hover:text-ocean-700" data-th="ดูเพิ่มเติม →" data-en="View more →">ดูเพิ่มเติม →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="place-card surface border border-subtle reveal" data-cat="beach" style="transition-delay:.2s">
+        <div style="height:200px;overflow:hidden;position:relative;">
+          <div class="card-img w-full h-full" style="background:linear-gradient(135deg,#0c4a6e,#38bdf8);display:flex;align-items:center;justify-content:center;font-size:64px;">🌅</div>
+          <span class="absolute top-3 left-3 bg-white/90 dark:bg-ocean-900/90 text-ocean-700 dark:text-ocean-300 text-xs font-600 px-3 py-1 rounded-full" data-th="ชายหาด" data-en="Beach">ชายหาด</span>
+          <span class="absolute top-3 right-3 bg-ocean-500 text-white text-xs font-600 px-3 py-1 rounded-full">★ 4.8</span>
+        </div>
+        <div class="p-5">
+          <h3 class="font-heading font-600 text-ocean-900 dark:text-ocean-100 text-lg mb-1" data-th="ถ้ำมรกต (Emerald Cave)" data-en="Emerald Cave">ถ้ำมรกต (Emerald Cave)</h3>
+          <p class="text-muted text-sm mb-3 line-clamp-2" data-th="ว่ายน้ำลอดถ้ำมืดสู่หาดทรายซ่อนเร้น หนึ่งในสิ่งมหัศจรรย์ของตรัง" data-en="Swim through a dark cave to a hidden beach — one of Trang's natural wonders">ว่ายน้ำลอดถ้ำมืดสู่หาดทรายซ่อนเร้น หนึ่งในสิ่งมหัศจรรย์ของตรัง</p>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-muted flex items-center gap-1">
+              <svg width="12" height="12" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+              <span data-th="เกาะมุก" data-en="Koh Muk">เกาะมุก</span>
+            </span>
+            <a href="places.html" class="text-xs text-ocean-500 font-600 hover:text-ocean-700" data-th="ดูเพิ่มเติม →" data-en="View more →">ดูเพิ่มเติม →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="text-center mt-8 sm:hidden reveal">
+      <a href="places.html" class="inline-flex items-center gap-2 bg-ocean-500 text-white px-6 py-3 rounded-full font-600 text-sm hover:bg-ocean-600 transition-colors" data-th="ดูสถานที่ทั้งหมด" data-en="View All Places">ดูสถานที่ทั้งหมด</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ UPCOMING EVENT BANNER ═══════════════════════════ -->
+<section class="py-16 surface">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="reveal rounded-2xl overflow-hidden" style="background:linear-gradient(120deg,#0c4a6e 0%,#0369a1 50%,#0ea5e9 100%);">
+      <div class="flex flex-col md:flex-row items-center justify-between p-8 md:p-10 gap-6">
+        <div>
+          <span class="inline-block bg-white/20 text-white text-xs font-600 px-3 py-1 rounded-full mb-3" data-th="กิจกรรมที่กำลังจะมาถึง" data-en="Upcoming Event">กิจกรรมที่กำลังจะมาถึง</span>
+          <h3 class="font-heading font-700 text-white text-2xl mb-2" data-th="เทศกาลหมูย่างตรัง 2026" data-en="Trang Roast Pork Festival 2026">เทศกาลหมูย่างตรัง 2026</h3>
+          <p class="text-ocean-100 text-sm" data-th="26 เมษายน 2026 · สวนสาธารณะเมืองตรัง · เข้าชมฟรี" data-en="26 April 2026 · Trang City Park · Free Admission">📅 26 เมษายน 2026 &nbsp;·&nbsp; 📍 สวนสาธารณะเมืองตรัง &nbsp;·&nbsp; ✅ เข้าชมฟรี</p>
+        </div>
+        <a href="calendar.html" class="flex-shrink-0 bg-white text-ocean-700 px-7 py-3 rounded-full font-600 text-sm hover:bg-ocean-50 transition-colors" data-th="ดูกิจกรรมทั้งหมด" data-en="View All Events">ดูกิจกรรมทั้งหมด</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ AI PLANNER CTA ═══════════════════════════ -->
+<section class="py-20 surface-2">
+  <div class="max-w-4xl mx-auto px-6 text-center">
+    <div class="reveal">
+      <div class="w-16 h-16 rounded-2xl bg-ocean-500/10 dark:bg-ocean-500/20 flex items-center justify-center mx-auto mb-6">
+        <svg width="28" height="28" fill="none" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke="#0ea5e9" stroke-width="2"/><path stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" d="M8 12h8M8 8h5M8 16h3"/></svg>
+      </div>
+      <p class="section-eyebrow mb-3" data-th="AI Trip Planner" data-en="AI Trip Planner">AI Trip Planner</p>
+      <h2 class="section-title text-3xl text-ocean-900 dark:text-ocean-100 mb-4" data-th="ให้ AI วางแผนการเดินทางให้คุณ" data-en="Let AI Plan Your Perfect Trip">ให้ AI วางแผนการเดินทางให้คุณ</h2>
+      <p class="text-muted max-w-xl mx-auto mb-8" data-th="บอกเราว่าคุณอยากเที่ยวกี่วัน ชอบอะไร มีงบเท่าไหร่ แล้ว AI จะสร้างแผนท่องเที่ยวตรังที่เหมาะกับคุณโดยเฉพาะ" data-en="Tell us how many days, your interests and budget. Our AI will create a personalized Trang itinerary just for you">บอกเราว่าคุณอยากเที่ยวกี่วัน ชอบอะไร มีงบเท่าไหร่<br/>แล้ว AI จะสร้างแผนท่องเที่ยวตรังที่เหมาะกับคุณโดยเฉพาะ</p>
+      <!-- Quick prompt suggestions -->
+      <div class="flex flex-wrap justify-center gap-2 mb-8">
+        <a href="planner.html?q=3day" class="text-sm border border-ocean-300 dark:border-ocean-600 text-ocean-600 dark:text-ocean-300 px-4 py-2 rounded-full hover:bg-ocean-50 dark:hover:bg-ocean-900 transition-colors" data-th="เที่ยว 3 วัน 2 คืน" data-en="3 Days 2 Nights">เที่ยว 3 วัน 2 คืน</a>
+        <a href="planner.html?q=family" class="text-sm border border-ocean-300 dark:border-ocean-600 text-ocean-600 dark:text-ocean-300 px-4 py-2 rounded-full hover:bg-ocean-50 dark:hover:bg-ocean-900 transition-colors" data-th="ไปกับครอบครัว" data-en="Family Trip">ไปกับครอบครัว</a>
+        <a href="planner.html?q=budget" class="text-sm border border-ocean-300 dark:border-ocean-600 text-ocean-600 dark:text-ocean-300 px-4 py-2 rounded-full hover:bg-ocean-50 dark:hover:bg-ocean-900 transition-colors" data-th="ประหยัดงบ" data-en="Budget Travel">ประหยัดงบ</a>
+        <a href="planner.html?q=couple" class="text-sm border border-ocean-300 dark:border-ocean-600 text-ocean-600 dark:text-ocean-300 px-4 py-2 rounded-full hover:bg-ocean-50 dark:hover:bg-ocean-900 transition-colors" data-th="ฮันนีมูน" data-en="Honeymoon">ฮันนีมูน</a>
+      </div>
+      <a href="planner.html" class="inline-flex items-center gap-2 bg-ocean-500 text-white px-8 py-4 rounded-full font-heading font-600 text-base hover:bg-ocean-600 transition-all hover:gap-3 shadow-lg hover:shadow-ocean-500/30">
+        <span data-th="เริ่มวางแผนเที่ยวตรัง" data-en="Start Planning Now">เริ่มวางแผนเที่ยวตรัง</span>
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+<footer class="surface border-t border-subtle">
+  <div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="grid md:grid-cols-4 gap-8 mb-10">
+      <div class="md:col-span-1">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-8 h-8 rounded-lg bg-ocean-500 flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M3 12c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle cx="12" cy="6" r="3" fill="white" opacity=".9"/></svg>
+          </div>
+          <span class="font-heading font-700 text-ocean-700 dark:text-ocean-300 text-lg">เที่ยวตรัง</span>
+        </div>
+        <p class="text-muted text-sm leading-relaxed" data-th="แหล่งรวมข้อมูลท่องเที่ยวจังหวัดตรัง ครบ จริง อัปเดต" data-en="Your complete guide to Trang tourism">แหล่งรวมข้อมูลท่องเที่ยวจังหวัดตรัง ครบ จริง อัปเดต</p>
+      </div>
+      <div>
+        <h4 class="font-600 text-ocean-800 dark:text-ocean-200 mb-3 text-sm" data-th="เมนูหลัก" data-en="Navigation">เมนูหลัก</h4>
+        <div class="flex flex-col gap-2">
+          <a href="places.html"   class="text-muted text-sm hover:text-ocean-500 transition-colors" data-th="สถานที่ท่องเที่ยว" data-en="Attractions">สถานที่ท่องเที่ยว</a>
+          <a href="calendar.html" class="text-muted text-sm hover:text-ocean-500 transition-colors" data-th="ปฏิทินกิจกรรม" data-en="Event Calendar">ปฏิทินกิจกรรม</a>
+          <a href="planner.html"  class="text-muted text-sm hover:text-ocean-500 transition-colors" data-th="วางแผนการท่องเที่ยว" data-en="Trip Planner">วางแผนการท่องเที่ยว</a>
+          <a href="map.html"      class="text-muted text-sm hover:text-ocean-500 transition-colors" data-th="แผนที่ตรัง" data-en="Trang Map">แผนที่ตรัง</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-600 text-ocean-800 dark:text-ocean-200 mb-3 text-sm" data-th="หมวดหมู่" data-en="Categories">หมวดหมู่</h4>
+        <div class="flex flex-col gap-2">
+          <a href="places.html?cat=beach"   class="text-muted text-sm hover:text-ocean-500 transition-colors" data-th="ชายหาด & ทะเล" data-en="Beach & Sea">ชายหาด & ทะเล</a>
+          <a href="places.html?cat=food"    class="text-muted text-sm hover:text-ocean-500 transition-colors" data-th="ร้านอาหาร" data-en="Restaurants">ร้านอาหาร</a>
+          <a href="places.html?cat=hotel"   class="text-muted text-sm hover:text-ocean-500 transition-colors" data-th="ที่พัก" data-en="Accommodation">ที่พัก</a>
+          <a href="places.html?cat=temple"  class="text-muted text-sm hover:text-ocean-500 transition-colors" data-th="วัด & ศาลเจ้า" data-en="Temples">วัด & ศาลเจ้า</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-600 text-ocean-800 dark:text-ocean-200 mb-3 text-sm" data-th="ติดต่อ" data-en="Contact">ติดต่อ</h4>
+        <div class="flex flex-col gap-2 text-muted text-sm">
+          <span>📍 จังหวัดตรัง ประเทศไทย</span>
+          <span>📧 info@tiaotrang.th</span>
+          <span>📞 075-XXX-XXX</span>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-subtle pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="text-muted text-xs">© 2026 เที่ยวตรัง · Tiao Trang · Southern Innovation Fair 2026</p>
+      <div class="flex items-center gap-3 text-xs text-muted">
+        <span data-th="นโยบายความเป็นส่วนตัว" data-en="Privacy Policy">นโยบายความเป็นส่วนตัว</span>
+        <span>·</span>
+        <span data-th="เกี่ยวกับเรา" data-en="About Us">เกี่ยวกับเรา</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════ SCRIPTS ═══════════════════════════ -->
+<script>
+  // ── THEME ──────────────────────────────
+  const root = document.documentElement;
+  const saved = localStorage.getItem('tt-theme') || 'light';
+  if (saved === 'dark') root.classList.add('dark');
+
+  function toggleTheme() {
+    root.classList.toggle('dark');
+    localStorage.setItem('tt-theme', root.classList.contains('dark') ? 'dark' : 'light');
+  }
+
+  // ── LANGUAGE ───────────────────────────
+  let lang = localStorage.getItem('tt-lang') || 'th';
+  applyLang(lang);
+
+  function setLang(l) {
+    lang = l;
+    localStorage.setItem('tt-lang', l);
+    applyLang(l);
+  }
+
+  function applyLang(l) {
+    document.querySelectorAll('[data-th],[data-en]').forEach(el => {
+      const txt = el.getAttribute('data-' + l);
+      if (txt) el.textContent = txt;
+    });
+    document.querySelectorAll('[data-th-placeholder],[data-en-placeholder]').forEach(el => {
+      const ph = el.getAttribute('data-' + l + '-placeholder');
+      if (ph) el.placeholder = ph;
+    });
+    document.getElementById('btn-th').classList.toggle('active', l === 'th');
+    document.getElementById('btn-en').classList.toggle('active', l === 'en');
+    document.documentElement.lang = l === 'th' ? 'th' : 'en';
+  }
+
+  // ── NAVBAR SCROLL ──────────────────────
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    if (window.scrollY > 20) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+  });
+
+  // ── MOBILE MENU ────────────────────────
+  function toggleMenu() {
+    document.getElementById('mobile-menu').classList.toggle('open');
+  }
+
+  // ── FILTER PLACES ──────────────────────
+  function filterPlaces(cat, btn) {
+    document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#places-grid .place-card').forEach(card => {
+      const show = cat === 'all' || card.dataset.cat === cat;
+      card.style.display = show ? '' : 'none';
+      card.style.opacity = show ? '1' : '0';
+    });
+  }
+
+  // ── SEARCH ─────────────────────────────
+  function doSearch() {
+    const q = document.getElementById('heroSearch').value.trim();
+    if (q) window.location.href = 'places.html?q=' + encodeURIComponent(q);
+  }
+  document.getElementById('heroSearch').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSearch();
+  });
+
+  // ── SCROLL REVEAL ──────────────────────
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ปฏิทินกิจกรรม | เที่ยวตรัง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode:'class',
+      theme:{ extend:{
+        colors:{ ocean:{50:'#f0f9ff',100:'#e0f2fe',200:'#bae6fd',300:'#7dd3fc',400:'#38bdf8',500:'#0ea5e9',600:'#0284c7',700:'#0369a1',800:'#075985',900:'#0c4a6e',950:'#082f49'} },
+        fontFamily:{ sans:['Sarabun','sans-serif'], heading:['Prompt','sans-serif'] }
+      }}
+    }
+  </script>
+  <style>
+    :root{--nav-bg:rgba(255,255,255,.95);--nav-border:rgba(14,165,233,.15);}
+    .dark{--nav-bg:rgba(8,47,73,.97);--nav-border:rgba(56,189,248,.18);}
+    body{font-family:'Sarabun',sans-serif;transition:background .3s,color .3s;}
+    #navbar{background:var(--nav-bg);border-bottom:1px solid var(--nav-border);backdrop-filter:blur(14px);}
+    .nav-link{position:relative;font-size:.875rem;font-weight:500;padding:4px 0;text-decoration:none;transition:color .2s;}
+    .nav-link::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:#0ea5e9;border-radius:2px;transition:width .25s;}
+    .nav-link:hover::after,.nav-link.active::after{width:100%;}
+    .surface{background:#fff;} .dark .surface{background:#0c2840;}
+    .surface-2{background:#f0f9ff;} .dark .surface-2{background:#071f35;}
+    .dark body{background:#06172a;color:#e0f2fe;}
+    .text-muted{color:#64748b;} .dark .text-muted{color:#7dd3fc;opacity:.7;}
+    .border-subtle{border-color:rgba(14,165,233,.12);} .dark .border-subtle{border-color:rgba(56,189,248,.15);}
+    .lang-btn{font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:8px;border:1.5px solid currentColor;cursor:pointer;transition:all .2s;background:transparent;}
+    .lang-btn.active{background:#0ea5e9;border-color:#0ea5e9;color:#fff;}
+    .theme-toggle{width:44px;height:24px;border-radius:12px;position:relative;cursor:pointer;background:#0ea5e9;border:none;transition:background .3s;flex-shrink:0;}
+    .theme-toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .3s;}
+    .dark .theme-toggle::after{transform:translateX(20px);}
+    #mobile-menu{display:none;} #mobile-menu.open{display:block;}
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease;}
+    .reveal.visible{opacity:1;transform:none;}
+
+    /* CALENDAR GRID */
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+    .cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-size:.85rem;cursor:pointer;transition:all .2s;position:relative;}
+    .cal-day:hover{background:rgba(14,165,233,.1);}
+    .cal-day.today{background:#0ea5e9;color:#fff;font-weight:700;}
+    .cal-day.has-event::after{content:'';position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:#f59e0b;}
+    .cal-day.today.has-event::after{background:#fff;}
+    .cal-day.other-month{opacity:.3;}
+    .cal-day.selected{background:rgba(14,165,233,.2);border:1.5px solid #0ea5e9;}
+
+    /* EVENT CARD */
+    .event-card{border-radius:16px;overflow:hidden;transition:transform .3s,box-shadow .3s;cursor:pointer;}
+    .event-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(7,89,133,.15);}
+
+    /* TAG */
+    .event-tag{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:50px;}
+
+    /* FILTER */
+    .ev-filter{padding:7px 16px;border-radius:50px;font-size:.82rem;font-weight:500;border:1.5px solid rgba(14,165,233,.25);cursor:pointer;transition:all .2s;background:transparent;white-space:nowrap;}
+    .dark .ev-filter{color:#bae6fd;}
+    .ev-filter:hover{border-color:#0ea5e9;color:#0ea5e9;}
+    .ev-filter.active{background:#0ea5e9;color:#fff;border-color:#0ea5e9;}
+  </style>
+</head>
+<body class="surface-2 text-ocean-900 dark:text-ocean-100">
+
+<!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+      <a href="index.html" class="flex items-center gap-2 no-underline">
+        <div class="w-8 h-8 rounded-lg bg-ocean-500 flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round"/><path d="M3 12c3-3 6-3 9 0s6 3 9 0" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".6"/><circle cx="12" cy="6" r="3" fill="white" opacity=".9"/></svg>
+        </div>
+        <div>
+          <span class="font-heading font-bold text-ocean-700 dark:text-ocean-300 text-lg leading-none">เที่ยวตรัง</span>
+          <span class="block text-xs text-ocean-400 leading-none">TIAO TRANG</span>
+        </div>
+      </a>
+      <div class="hidden md:flex items-center gap-7 text-ocean-800 dark:text-ocean-200">
+        <a href="index.html"    class="nav-link" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+        <a href="places.html"   class="nav-link" data-th="สถานที่ท่องเที่ยว" data-en="Attractions">สถานที่ท่องเที่ยว</a>
+        <a href="calendar.html" class="nav-link active" data-th="ปฏิทินกิจกรรม" data-en="Events">ปฏิทินกิจกรรม</a>
+        <a href="planner.html"  class="nav-link" data-th="วางแผนการท่องเที่ยว" data-en="Trip Planner">วางแผนการท่องเที่ยว</a>
+        <a href="map.html"      class="nav-link" data-th="แผนที่ตรัง" data-en="Map">แผนที่ตรัง</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1">
+          <button class="lang-btn active" id="btn-th" onclick="setLang('th')">TH</button>
+          <button class="lang-btn text-ocean-500 dark:text-ocean-300" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="toggle dark mode"></button>
+        <button class="md:hidden text-ocean-700 dark:text-ocean-300 p-1" onclick="document.getElementById('mobile-menu').classList.toggle('open')">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="md:hidden border-t border-subtle pb-3 pt-2">
+      <a href="index.html"    class="block py-2 px-3 text-ocean-700 dark:text-ocean-300 font-medium" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+      <a href="places.html"   class="block py-2 px-3 text-ocean-700 dark:text-ocean-300 font-medium" data-th="สถานที่ท่องเที่ยว" data-en="Attractions">สถานที่ท่องเที่ยว</a>
+      <a href="calendar.html" class="block py-2 px-3 bg-ocean-50 dark:bg-ocean-900 rounded-lg text-ocean-700 dark:text-ocean-300 font-medium" data-th="ปฏิทินกิจกรรม" data-en="Events">ปฏิทินกิจกรรม</a>
+      <a href="planner.html"  class="block py-2 px-3 text-ocean-700 dark:text-ocean-300 font-medium" data-th="วางแผนการท่องเที่ยว" data-en="Trip Planner">วางแผนการท่องเที่ยว</a>
+      <a href="map.html"      class="block py-2 px-3 text-ocean-700 dark:text-ocean-300 font-medium" data-th="แผนที่ตรัง" data-en="Map">แผนที่ตรัง</a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="pt-24 pb-10 surface border-b border-subtle">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="flex items-center gap-2 text-muted text-sm mb-3">
+      <a href="index.html" class="text-ocean-500 hover:underline" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+      <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 18l6-6-6-6"/></svg>
+      <span data-th="ปฏิทินกิจกรรม" data-en="Events">ปฏิทินกิจกรรม</span>
+    </div>
+    <h1 class="font-heading text-4xl font-bold mb-2">
+      <span class="text-ocean-900 dark:text-ocean-100" data-th="กิจกรรม" data-en="Events">กิจกรรม</span>
+      <span class="text-ocean-500" data-th="น่าสนใจในตรัง" data-en="in Trang">น่าสนใจในตรัง</span>
+    </h1>
+    <p class="text-muted" data-th="รวมเทศกาลและกิจกรรมตลอดปีของจังหวัดตรัง" data-en="Festivals and activities throughout the year in Trang Province">รวมเทศกาลและกิจกรรมตลอดปีของจังหวัดตรัง</p>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="max-w-7xl mx-auto px-6 py-10">
+  <div class="grid lg:grid-cols-3 gap-8">
+
+    <!-- LEFT: Calendar -->
+    <div class="lg:col-span-1">
+      <div class="surface rounded-2xl border border-subtle p-6 sticky top-24 reveal">
+        <!-- Month nav -->
+        <div class="flex items-center justify-between mb-5">
+          <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-full border border-subtle flex items-center justify-center hover:bg-ocean-50 dark:hover:bg-ocean-900 transition-colors">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h3 id="calMonthLabel" class="font-heading font-semibold text-ocean-800 dark:text-ocean-200 text-lg"></h3>
+          <button onclick="changeMonth(1)" class="w-9 h-9 rounded-full border border-subtle flex items-center justify-center hover:bg-ocean-50 dark:hover:bg-ocean-900 transition-colors">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <!-- Day headers -->
+        <div class="cal-grid mb-1">
+          <div class="text-center text-xs text-muted py-1" data-th="อา" data-en="Su">อา</div>
+          <div class="text-center text-xs text-muted py-1" data-th="จ" data-en="Mo">จ</div>
+          <div class="text-center text-xs text-muted py-1" data-th="อ" data-en="Tu">อ</div>
+          <div class="text-center text-xs text-muted py-1" data-th="พ" data-en="We">พ</div>
+          <div class="text-center text-xs text-muted py-1" data-th="พฤ" data-en="Th">พฤ</div>
+          <div class="text-center text-xs text-muted py-1" data-th="ศ" data-en="Fr">ศ</div>
+          <div class="text-center text-xs text-muted py-1" data-th="ส" data-en="Sa">ส</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+
+        <!-- Legend -->
+        <div class="flex items-center gap-4 mt-4 pt-4 border-t border-subtle">
+          <div class="flex items-center gap-1.5 text-xs text-muted">
+            <div class="w-2 h-2 rounded-full bg-ocean-500"></div>
+            <span data-th="วันนี้" data-en="Today">วันนี้</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-muted">
+            <div class="w-2 h-2 rounded-full bg-yellow-400"></div>
+            <span data-th="มีกิจกรรม" data-en="Has event">มีกิจกรรม</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Events -->
+    <div class="lg:col-span-2">
+      <!-- This month highlight -->
+      <div class="mb-8 reveal">
+        <h2 class="font-heading font-semibold text-xl text-ocean-800 dark:text-ocean-200 mb-4" data-th="กิจกรรมที่กำลังจะมาถึง" data-en="Upcoming Events">กิจกรรมที่กำลังจะมาถึง</h2>
+        <div id="featuredEvent" class="event-card surface border border-subtle"></div>
+      </div>
+
+      <!-- Filter tags -->
+      <div class="flex gap-2 flex-wrap mb-6 reveal">
+        <button class="ev-filter active" data-evcat="all"      onclick="setEvCat('all',this)"      data-th="ทั้งหมด" data-en="All">ทั้งหมด</button>
+        <button class="ev-filter"        data-evcat="culture"  onclick="setEvCat('culture',this)"  data-th="วัฒนธรรม" data-en="Culture">วัฒนธรรม</button>
+        <button class="ev-filter"        data-evcat="food"     onclick="setEvCat('food',this)"     data-th="อาหาร" data-en="Food">อาหาร</button>
+        <button class="ev-filter"        data-evcat="sport"    onclick="setEvCat('sport',this)"    data-th="กีฬา" data-en="Sport">กีฬา</button>
+        <button class="ev-filter"        data-evcat="nature"   onclick="setEvCat('nature',this)"   data-th="ธรรมชาติ" data-en="Nature">ธรรมชาติ</button>
+      </div>
+
+      <!-- All year events -->
+      <h2 class="font-heading font-semibold text-xl text-ocean-800 dark:text-ocean-200 mb-4 reveal" data-th="กิจกรรมตลอดทั้งปี" data-en="Events Throughout the Year">กิจกรรมตลอดทั้งปี</h2>
+      <div class="space-y-4" id="eventList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="surface border-t border-subtle mt-10">
+  <div class="max-w-7xl mx-auto px-6 py-8 text-center text-muted text-xs">
+    © 2026 เที่ยวตรัง · Tiao Trang · Southern Innovation Fair 2026
+  </div>
+</footer>
+
+<script>
+const root = document.documentElement;
+if ((localStorage.getItem('tt-theme')||'light')==='dark') root.classList.add('dark');
+function toggleTheme(){root.classList.toggle('dark');localStorage.setItem('tt-theme',root.classList.contains('dark')?'dark':'light');}
+
+let lang = localStorage.getItem('tt-lang')||'th';
+function setLang(l){lang=l;localStorage.setItem('tt-lang',l);applyLang(l);renderEvents(filtered());}
+function applyLang(l){
+  document.querySelectorAll('[data-th],[data-en]').forEach(el=>{const t=el.getAttribute('data-'+l);if(t)el.textContent=t;});
+  document.getElementById('btn-th').classList.toggle('active',l==='th');
+  document.getElementById('btn-en').classList.toggle('active',l==='en');
+}
+applyLang(lang);
+
+const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_TH_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+const EVENTS = [
+  {id:1, cat:'food',    month:4, day:26, endDay:27, nameT:'เทศกาลหมูย่างตรัง 2026',              nameE:'Trang Roast Pork Festival 2026',       locT:'สวนสาธารณะเมืองตรัง',  locE:'Trang City Park',     tagColor:'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300', icon:'🍖', descT:'งานเทศกาลอาหารประจำปีที่รวมร้านหมูย่างชื่อดังทั่วตรัง พร้อมการแสดงดนตรีและกิจกรรมทางวัฒนธรรม เข้าชมฟรีทั้งสองวัน', descE:'Annual food festival featuring famous Trang roast pork shops, live music, and cultural activities. Free admission for both days.', tagT:'อาหาร', tagE:'Food', featured:true},
+  {id:2, cat:'nature',  month:5, day:1,  endDay:1,  nameT:'Open Water Day เกาะกระดาน',           nameE:'Koh Kradan Open Water Day',            locT:'เกาะกระดาน',           locE:'Koh Kradan',          tagColor:'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',         icon:'🤿', descT:'กิจกรรมดำน้ำชมปะการังฟรีสำหรับนักท่องเที่ยวทุกระดับ มีไกด์และอุปกรณ์พร้อม', descE:'Free snorkeling and diving for all skill levels. Guides and equipment provided.', tagT:'ธรรมชาติ', tagE:'Nature', featured:false},
+  {id:3, cat:'culture', month:5, day:15, endDay:15, nameT:'ตรังเวสป้าไรด์ 2026',                 nameE:'Trang Vespa Ride 2026',                locT:'ย่านเมืองเก่าตรัง',    locE:'Trang Old Town',      tagColor:'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300', icon:'🛵', descT:'ขบวนรถวินเทจรอบเมืองตรัง นักปั่นจากทั่วประเทศร่วมงาน ชมตึกชิโน-โปรตุเกสและวิถีชีวิตชาวตรัง', descE:'Vintage scooter parade around Trang. Riders from all over Thailand. Tour Sino-Portuguese architecture.', tagT:'วัฒนธรรม', tagE:'Culture', featured:false},
+  {id:4, cat:'sport',   month:6, day:20, endDay:20, nameT:'ไทรบ์ฟิน ปั่นชายทะเลตรัง',            nameE:'TribFin Trang Coastal Cycling',        locT:'หาดปากเมง',            locE:'Hat Pak Meng',        tagColor:'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',     icon:'🚴', descT:'เส้นทาง 60 กม. ผ่านชายหาดสวย สตาร์ทจากหาดปากเมง มีเสื้อที่ระลึกและอาหารเครื่องดื่มฟรี', descE:'60km route along beautiful beaches. Start at Hat Pak Meng. Free T-shirt and refreshments.', tagT:'กีฬา', tagE:'Sport', featured:false},
+  {id:5, cat:'culture', month:7, day:10, endDay:12, nameT:'งานแห่เรือพระ ตรัง',                  nameE:'Trang Boat Procession Festival',       locT:'คลองตรัง',             locE:'Trang Canal',         tagColor:'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300', icon:'⛵', descT:'ประเพณีแห่เรือพระอันงดงามตามคลองตรัง จัดทุกปีในช่วงออกพรรษา ชมขบวนเรือประดับประดาสวยงาม', descE:'Beautiful boat procession along Trang Canal, held annually during the end of Buddhist Lent.', tagT:'วัฒนธรรม', tagE:'Culture', featured:false},
+  {id:6, cat:'food',    month:9, day:5,  endDay:7,  nameT:'เทศกาลกินเจตรัง',                     nameE:'Trang Vegetarian Festival',            locT:'ย่านเมืองเก่าตรัง',    locE:'Trang Old Town',      tagColor:'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300', icon:'🥬', descT:'เทศกาลกินเจที่ยิ่งใหญ่ที่สุดในภาคใต้ มีพิธีกรรมทางศาสนาและอาหารเจอร่อยๆ มากมาย', descE:'The grandest Vegetarian Festival in Southern Thailand with religious ceremonies and delicious veggie food.', tagT:'อาหาร', tagE:'Food', featured:false},
+  {id:7, cat:'nature',  month:11,day:1,  endDay:30, nameT:'ฤดูกาลดำน้ำตรัง (เปิดฤดู)',           nameE:'Trang Diving Season Opening',          locT:'หมู่เกาะตรัง',         locE:'Trang Islands',       tagColor:'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',         icon:'🌊', descT:'ฤดูกาลดำน้ำที่ดีที่สุดของตรัง น้ำใสที่สุดในรอบปี เหมาะสำหรับดูฉลามวาฬและเต่าทะเล', descE:'Best diving season in Trang with crystal clear water. Perfect for whale sharks and sea turtles.', tagT:'ธรรมชาติ', tagE:'Nature', featured:false},
+  {id:8, cat:'culture', month:12,day:20, endDay:22, nameT:'เคาน์ดาวน์ตรัง ริมทะเล 2027',         nameE:'Trang Seaside Countdown 2027',         locT:'หาดปากเมง',            locE:'Hat Pak Meng',        tagColor:'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300', icon:'🎆', descT:'งานเคาน์ดาวน์ส่งท้ายปีริมทะเล มีดนตรีสด พลุ และกิจกรรมสำหรับครอบครัว', descE:'Seaside New Year countdown with live music, fireworks, and family activities.', tagT:'วัฒนธรรม', tagE:'Culture', featured:false},
+];
+
+let evCat = 'all';
+let calYear = 2026, calMonth = 3; // 0-indexed April
+
+function setEvCat(cat, btn){
+  evCat = cat;
+  document.querySelectorAll('.ev-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEvents(filtered());
+}
+
+function filtered(){
+  return EVENTS.filter(e => evCat==='all' || e.cat===evCat);
+}
+
+function renderFeatured(){
+  const upcoming = EVENTS.filter(e=>e.featured)[0] || EVENTS[0];
+  const l = lang;
+  document.getElementById('featuredEvent').innerHTML = `
+    <div style="background:linear-gradient(120deg,#0c4a6e,#0369a1,#0ea5e9);border-radius:16px;overflow:hidden">
+      <div class="p-6 md:p-8">
+        <div class="flex items-start gap-4">
+          <div style="width:64px;height:64px;background:rgba(255,255,255,.15);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0">${upcoming.icon}</div>
+          <div class="flex-1">
+            <span class="inline-block bg-white/20 text-white text-xs font-semibold px-3 py-1 rounded-full mb-2">${l==='th'?upcoming.tagT:upcoming.tagE}</span>
+            <h3 class="text-white font-heading font-bold text-xl mb-2">${l==='th'?upcoming.nameT:upcoming.nameE}</h3>
+            <p class="text-ocean-100 text-sm mb-3">${l==='th'?upcoming.descT:upcoming.descE}</p>
+            <div class="flex flex-wrap gap-3 text-xs text-ocean-200">
+              <span>📅 ${upcoming.day} ${l==='th'?MONTHS_TH_SHORT[upcoming.month-1]:MONTHS_EN[upcoming.month-1].slice(0,3)} 2026</span>
+              <span>📍 ${l==='th'?upcoming.locT:upcoming.locE}</span>
+              <span class="text-green-300 font-semibold">✅ ${l==='th'?'เข้าชมฟรี':'Free Admission'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderEvents(arr){
+  const l = lang;
+  document.getElementById('eventList').innerHTML = arr.map((ev,i)=>`
+    <div class="reveal surface border border-subtle rounded-2xl p-5 flex gap-4 hover:shadow-lg transition-all" style="transition-delay:${i*.05}s">
+      <div style="min-width:56px;text-align:center;background:rgba(14,165,233,.1);border-radius:12px;padding:8px 0">
+        <div class="font-heading font-bold text-2xl text-ocean-600 dark:text-ocean-300">${ev.day}</div>
+        <div class="text-xs text-ocean-400">${l==='th'?MONTHS_TH_SHORT[ev.month-1]:MONTHS_EN[ev.month-1].slice(0,3)}</div>
+      </div>
+      <div class="flex-1">
+        <div class="flex items-start justify-between gap-2 mb-1">
+          <h3 class="font-heading font-semibold text-ocean-900 dark:text-ocean-100">${l==='th'?ev.nameT:ev.nameE}</h3>
+          <span class="event-tag ${ev.tagColor} flex-shrink-0">${l==='th'?ev.tagT:ev.tagE}</span>
+        </div>
+        <p class="text-muted text-sm mb-2 line-clamp-2">${l==='th'?ev.descT:ev.descE}</p>
+        <span class="text-xs text-muted flex items-center gap-1">
+          <svg width="11" height="11" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+          ${l==='th'?ev.locT:ev.locE}
+        </span>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el=>io.observe(el));
+}
+
+// ── CALENDAR ──────────────────────────────────────────────────
+function renderCalendar(){
+  const l = lang;
+  document.getElementById('calMonthLabel').textContent = `${l==='th'?MONTHS_TH[calMonth]:MONTHS_EN[calMonth]} ${calYear}`;
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+  const today = new Date();
+  const eventDays = new Set(EVENTS.filter(e=>e.month===calMonth+1).map(e=>e.day));
+  let html = '';
+  // prev month days
+  for(let i=firstDay-1;i>=0;i--){
+    html+=`<div class="cal-day other-month text-muted">${daysInPrev-i}</div>`;
+  }
+  // current month
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday = d===today.getDate()&&calMonth===today.getMonth()&&calYear===today.getFullYear();
+    const hasEv = eventDays.has(d);
+    html+=`<div class="cal-day ${isToday?'today':''} ${hasEv?'has-event':''}" onclick="highlightDay(${d})">${d}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
+
+function changeMonth(d){
+  calMonth+=d;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  renderCalendar();
+}
+
+function highlightDay(d){
+  document.querySelectorAll('.cal-day').forEach(el=>el.classList.remove('selected'));
+  event.target.classList.add('selected');
+  const dayEvents = EVENTS.filter(e=>e.month===calMonth+1&&e.day===d);
+  if(dayEvents.length){
+    evCat='all';
+    document.querySelectorAll('.ev-filter').forEach(b=>b.classList.remove('active'));
+    document.querySelector('[data-evcat="all"]').classList.add('active');
+    renderEvents(dayEvents);
+  }
+}
+
+const io = new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');io.unobserve(x.target);}});},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+renderCalendar();
+renderFeatured();
+renderEvents(filtered());
+</script>
+</body>
+</html>
